@@ -42,6 +42,11 @@ http://127.0.0.1/babillard/
 > **Important** : utilisez `127.0.0.1` et non `localhost` — certains navigateurs
 > bloquent les notifications sur `localhost`.
 
+> **Si vous clonez le projet depuis GitHub** : le dossier `vendor` n'est pas versionné
+> (trop lourd). Installez les paquets une fois :
+> `C:\xampp\php\php.exe composer.phar install --no-dev` puis `php artisan key:generate`
+> si `.env` est absent.
+
 Détails complets : [`LISTE_COMPTES_TESTS.md`](LISTE_COMPTES_TESTS.md) et
 `GUIDE_INSTALLATION.md` (livrés à côté du projet).
 
@@ -158,14 +163,14 @@ git push -u origin main
 ## Structure du projet
 
 ```
-app/Http/Controllers/     15 contrôleurs (UC01 → UC15)
-app/Models/               User, Annonce, Ciblage, PieceJointe, Message, Classe, PushSubscription
+app/Http/Controllers/     7 contrôleurs  (Auth, Annonce, Validation, Admin, Contact, Abonnement)
+app/Models/               7 modèles      (User, Annonce, Ciblage, PieceJointe, Contact, Classe, PushSubscription)
 app/Support/              Categorie, EnvoiPush, ImportEtudiants
 app/Console/Commands/     etudiants:importer
-resources/views/          blade (layout, installation, admin, validation, …)
+resources/views/          17 vues blade (layout, installation, admin, validation, …)
 public/                   index.php, sw.js, manifest.json, icones/, fichiers/
-routes/web.php            31 routes
-outils/                   générateurs de fichiers Excel des listes
+routes/web.php            33 routes (UC01 → UC15 + notifications)
+outils/                   générateurs des fichiers Excel des listes
 ```
 
 **Auteur du projet :** MOISE — *Institut Africain d'Informatique (IAI), Yaoundé.*
