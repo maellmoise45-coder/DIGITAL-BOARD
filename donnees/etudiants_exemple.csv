@@ -1,0 +1,41 @@
+matricule,nom,prenom,email,niveau,classe,filiere
+IAI25001,NGUEMA,Marie,marie.nguema@iaicameroun.com,1,L1A,Informatique
+IAI25002,KAMGA,Paul,paul.kamga@iaicameroun.com,1,BA1A,Software Engineering
+IAI25003,TCHOUA,Jean,jean.tchoua@iaicameroun.com,2,L2C,Informatique
+IAI25004,MVONDO,Sarah,sarah.mvondo@iaicameroun.com,1,L1B,Informatique
+IAI25005,OBAMA,Carl,carl.obama@iaicameroun.com,1,L1C,Informatique
+IAI25006,FOUDA,Luc,luc.fouda@iaicameroun.com,1,L1D,Informatique
+IAI25007,NANA,Estelle,estelle.nana@iaicameroun.com,1,L1E,Informatique
+IAI25008,BIYA,Junior,junior.biya@iaicameroun.com,1,L1F,Informatique
+IAI25009,ATEBA,Kevin,kevin.ateba@iaicameroun.com,1,L1G,Informatique
+IAI25010,MBALLA,Rosa,rosa.mballa@iaicameroun.com,1,L1H,Informatique
+IAI25011,NDONGO,Eric,eric.ndongo@iaicameroun.com,1,BA1B,Software Engineering
+IAI25012,ATANGANA,Brian,brian.atangana@iaicameroun.com,1,BA1C,Software Engineering
+IAI25013,EYENGA,Lea,lea.eyenga@iaicameroun.com,2,L2A,Informatique
+IAI25014,SIKAP,Daniel,daniel.sikap@iaicameroun.com,2,L2B,Informatique
+IAI25015,WANDJI,Grace,grace.wandji@iaicameroun.com,2,L2D,Informatique
+IAI25016,KUETE,Samuel,samuel.kuete@iaicameroun.com,2,L2E,Informatique
+IAI25017,NGO,Bella,bella.ngo@iaicameroun.com,2,L2F,Informatique
+IAI25018,TABLA,Olivier,olivier.tabla@iaicameroun.com,2,L2G,Informatique
+IAI25019,MANGA,Clarisse,clarisse.manga@iaicameroun.com,2,L2H,Informatique
+IAI25020,FOSSO,Patrick,patrick.fosso@iaicameroun.com,2,BA2A,Software Engineering
+IAI25021,NDIAYE,Ibrahima,ibrahima.ndiaye@iaicameroun.com,2,BA2B,Software Engineering
+IAI25022,ONANA,Michelle,michelle.onana@iaicameroun.com,2,BA2C,Software Engineering
+IAI25023,EKOBO,Louis,louis.ekobo@iaicameroun.com,3,L3A,Informatique
+IAI25024,MEKONGO,Divine,divine.mekongo@iaicameroun.com,3,L3B,Informatique
+IAI25025,ABEGA,Yannick,yannick.abega@iaicameroun.com,3,L3C,Informatique
+IAI25026,MOUSSA,Hassan,hassan.moussa@iaicameroun.com,3,L3D,Informatique
+IAI25027,KAMDEM,Francois,francois.kamdem@iaicameroun.com,3,L3E,Informatique
+IAI25028,OWONA,Ange,ange.owona@iaicameroun.com,3,L3F,Informatique
+IAI25029,BIKELE,Jonathan,jonathan.bikele@iaicameroun.com,3,L3G,Informatique
+IAI25030,NDAMA,Vanessa,vanessa.ndama@iaicameroun.com,3,L3H,Informatique
+IAI25031,TCHINDA,Roland,roland.tchinda@iaicameroun.com,3,SE3A,Systemes et reseaux
+IAI25032,MEKA,Aline,aline.meka@iaicameroun.com,3,SE3B,Systemes et reseaux
+IAI25033,NGUELE,Peter,peter.nguele@iaicameroun.com,3,SE3C,Systemes et reseaux
+IAI25034,BASSONG,Karine,karine.bassong@iaicameroun.com,3,GL3A,Genie logiciel
+IAI25035,FOKOU,Steve,steve.fokou@iaicameroun.com,3,GL3B,Genie logiciel
+IAI25036,NDIFOR,Augustin,augustin.ndifor@iaicameroun.com,3,GL3C,Genie logiciel
+IAI25037,EYENGA,Loic,loic.eyenga@iaicameroun.com,3,BA3A,Software Engineering
+IAI25038,MBARGA,Tina,tina.mbarga@iaicameroun.com,3,BA3B,Software Engineering
+IAI25039,SIMO,Roger,roger.simo@iaicameroun.com,3,BA3C,Software Engineering
+IAI25040,ZAMBO,Helene,helene.zambo@iaicameroun.com,2,L2A,Informatique

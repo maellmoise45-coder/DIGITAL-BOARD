@@ -1,0 +1,426 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>@yield('titre', 'Babillard virtuel') — DIGITAL-BOARD</title>
+<link rel="manifest" href="{{ url('manifest.json') }}">
+<meta name="theme-color" content="#2F5496">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="DIGITAL-BOARD">
+<link rel="icon" href="{{ url('icones/icon-192.png') }}" sizes="192x192" type="image/png">
+<link rel="apple-touch-icon" href="{{ url('icones/icon-192.png') }}">
+<style>
+    :root {
+        --bleu-fonce: #2F5496;
+        --bleu-moyen: #B8CCE4;
+        --bleu-clair: #D9E1F2;
+        --gris: #D9D9D9;
+        --jaune: #FFFFCC;
+        --rouge: #C00000;
+        --vert: #2E7D32;
+    }
+    * { box-sizing: border-box; }
+    body {
+        margin: 0;
+        font-family: "Times New Roman", Georgia, serif;
+        font-size: 16px;
+        color: #1a1a1a;
+        background: #f5f6f8;
+    }
+    a { color: var(--bleu-fonce); }
+    header.entete {
+        background: var(--bleu-fonce);
+        color: #fff;
+        padding: 10px 20px;
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 14px;
+    }
+    header.entete .logo { font-size: 19px; font-weight: bold; letter-spacing: .5px; }
+    header.entete nav { display: flex; flex-wrap: wrap; gap: 12px; font-size: 15px; }
+    header.entete nav a { color: var(--bleu-clair); text-decoration: none; }
+    header.entete nav a:hover { text-decoration: underline; }
+    header.entete .droite { margin-left: auto; display: flex; align-items: center; gap: 12px; font-size: 15px; }
+    header.entete .badge {
+        background: var(--bleu-moyen); color: #10233f;
+        padding: 2px 8px; border-radius: 10px; font-size: 13px;
+    }
+    main { max-width: 1100px; margin: 20px auto; padding: 0 16px; }
+    h1 { color: var(--bleu-fonce); font-size: 27px; margin: 0 0 6px; }
+    h2 { color: var(--bleu-fonce); font-size: 21px; margin: 22px 0 8px; }
+    h3 { color: var(--bleu-fonce); font-size: 17px; margin: 16px 0 6px; }
+    .sous-titre { color: #555; margin-top: 0; font-size: 15px; }
+    .carte {
+        background: #fff; border: 1px solid var(--gris);
+        border-top: 4px solid var(--bleu-fonce);
+        padding: 16px 18px; margin-bottom: 18px; border-radius: 3px;
+    }
+    .message { padding: 10px 14px; border-radius: 3px; margin-bottom: 14px; font-size: 15px; }
+    .succes { background: #e8f5e9; border: 1px solid var(--vert); color: #1b5e20; }
+    .erreur { background: #fdecea; border: 1px solid var(--rouge); color: #7f1d1d; }
+    .alerte { background: var(--jaune); border: 1px solid #b8a000; color: #5c5000; }
+    ul.erreurs { margin: 0; padding-left: 18px; }
+    label { display: block; font-weight: bold; margin: 12px 0 4px; font-size: 15px; }
+    input[type=text], input[type=password], input[type=date], input[type=email],
+    input[type=file], select, textarea {
+        width: 100%; padding: 8px 10px; border: 1px solid #999;
+        border-radius: 3px; font-family: inherit; font-size: 15px; background: #fff;
+    }
+    textarea { min-height: 130px; resize: vertical; }
+    .champ-erreur { color: var(--rouge); font-size: 14px; margin-top: 3px; }
+    .bouton {
+        display: inline-block; background: var(--bleu-fonce); color: #fff;
+        border: none; padding: 9px 18px; border-radius: 3px; cursor: pointer;
+        font-family: inherit; font-size: 15px; text-decoration: none;
+    }
+    .bouton:hover { background: #24406f; }
+    .bouton-secondaire { background: #6b7280; }
+    .bouton-rouge { background: var(--rouge); }
+    .bouton-vert { background: var(--vert); }
+    .bouton-petit { padding: 4px 10px; font-size: 13px; }
+    table { width: 100%; border-collapse: collapse; background: #fff; font-size: 15px; }
+    th, td { border: 1px solid var(--gris); padding: 7px 9px; text-align: left; vertical-align: top; }
+    th { background: var(--bleu-clair); color: #10233f; }
+    tr:nth-child(even) td { background: #fafbfc; }
+    .etiquette {
+        display: inline-block; padding: 2px 9px; border-radius: 10px;
+        font-size: 13px; background: var(--gris); color: #333;
+    }
+    .et-publiee { background: #d9f2e0; color: #1b5e20; }
+    .et-soumise { background: var(--jaune); color: #6b5b00; }
+    .et-rejettee { background: #fdecea; color: #7f1d1d; }
+    .et-brouillon { background: var(--bleu-clair); color: var(--bleu-fonce); }
+    .grille { display: flex; flex-wrap: wrap; gap: 16px; }
+    .grille > * { flex: 1 1 320px; }
+    .ligne { display: flex; gap: 16px; flex-wrap: wrap; }
+    .ligne > * { flex: 1 1 260px; }
+    .case { display: flex; align-items: center; gap: 6px; font-weight: normal; margin: 4px 0; }
+    .case input { width: auto; }
+    fieldset { border: 1px solid var(--gris); border-radius: 3px; padding: 10px 14px; margin-top: 12px; }
+    legend { font-weight: bold; color: var(--bleu-fonce); font-size: 15px; padding: 0 6px; }
+    .pagination { margin-top: 14px; display: flex; gap: 6px; flex-wrap: wrap; }
+    .pagination a, .pagination span {
+        padding: 5px 11px; border: 1px solid var(--gris); background: #fff;
+        text-decoration: none; border-radius: 3px; font-size: 14px;
+    }
+    .pagination .actif { background: var(--bleu-fonce); color: #fff; border-color: var(--bleu-fonce); }
+    footer.pied {
+        max-width: 1100px; margin: 30px auto 20px; padding: 12px 16px;
+        border-top: 2px solid var(--bleu-moyen); color: #555; font-size: 14px;
+    }
+    .note { background: var(--jaune); border: 1px solid #d9d97a; padding: 8px 12px; font-size: 14px; }
+    .petit { font-size: 13px; color: #666; }
+    code { background: #eee; padding: 1px 5px; border-radius: 2px; }
+</style>
+</head>
+<body>
+
+<header class="entete">
+    <span class="logo">DIGITAL-BOARD <span style="font-weight:normal;font-size:15px;opacity:.9">— Babillard de l'IAI Yaoundé</span></span>
+    <nav>
+        <a href="{{ url('/') }}">Accueil</a>
+        <a href="{{ url('installation') }}">📱 Installer l'app</a>
+        @auth
+            <a href="{{ url('mes-annonces') }}">Mes annonces</a>
+            @if(auth()->user()->peutRediger())
+                <a href="{{ url('annonces/nouvelle') }}">Nouvelle annonce</a>
+            @endif
+            @if(auth()->user()->peutValider() || auth()->user()->estAdmin())
+                <a href="{{ url('validation') }}">Validation</a>
+            @endif
+            @if(auth()->user()->role === 'representant')
+                <a href="{{ url('delegation') }}">Délégation</a>
+            @endif
+            @if(in_array(auth()->user()->role, ['president', 'admin']))
+                <a href="{{ url('messages') }}">Messages reçus</a>
+            @endif
+            @if(auth()->user()->estAdmin())
+                <a href="{{ url('admin/import') }}">Import Excel/CSV</a>
+                <a href="{{ url('admin/comptes') }}">Comptes</a>
+            @endif
+            <a href="{{ url('contact') }}">Contacter le président</a>
+        @endauth
+    </nav>
+    <div class="droite">
+        <button type="button" class="bouton bouton-secondaire bouton-petit" id="btn-sonnerie"
+                title="Activer la sonnerie et les notifications de nouvelles annonces">🔔 Notifications</button>
+        @auth
+            <span>{{ auth()->user()->nomComplet() }}</span>
+            <span class="badge">{{ auth()->user()->libelleRole() }}</span>
+            <form method="POST" action="{{ url('deconnexion') }}" style="display:inline">
+                @csrf
+                <button class="bouton bouton-secondaire bouton-petit" type="submit">Déconnexion</button>
+            </form>
+        @else
+            <a href="{{ url('activation') }}" style="color:#fff">Activer mon compte</a>
+            <a href="{{ url('connexion') }}" style="color:#fff">Connexion</a>
+        @endauth
+    </div>
+</header>
+
+<main>
+    @if(session('succes'))
+        <div class="message succes">{{ session('succes') }}</div>
+    @endif
+
+    @if($errors->any())
+        <div class="message erreur">
+            <strong>Corrigez les points suivants :</strong>
+            <ul class="erreurs">
+                @foreach($errors->all() as $erreur)
+                    <li>{{ $erreur }}</li>
+                @endforeach
+            </ul>
+        </div>
+    @endif
+
+    @yield('contenu')
+</main>
+
+<footer class="pied">
+    <strong>DIGITAL-BOARD</strong> — babillard virtuel de l'Institut Africain d'Informatique (IAI) — Paul Biya Technological Centre of Excellence,
+    P.O. Box 13719 Yaoundé, tél. (237) 227 29 958, www.iaicameroun.com.<br>
+    Projet d'analyse et de conception — données de démonstration fictives.
+</footer>
+
+<script>
+/*
+|---------------------------------------------------------------------------
+| Sonnerie des nouvelles annonces + notifications + application installable
+|---------------------------------------------------------------------------
+| - toutes les 20 s, l'application interroge /notifications/nouvelles ;
+| - si une nouvelle annonce est apparue : sonnerie + notification ;
+| - le bouton "Notifications" demande la permission au navigateur ;
+| - le service worker (sw.js) permet l'installation sur telephone (PWA).
+*/
+(function () {
+    'use strict';
+
+    var URL_JSON   = @json(url('notifications/nouvelles'));
+    var URL_ACCUEIL = @json(url('/'));
+    var URL_ICONE  = @json(url('icones/icon-192.png'));
+    var CLE        = 'babillard_derniere_annonce';
+    var dernier    = null;   // id de la derniere annonce connue
+    var premier    = true;   // premier tour : on initialise sans sonner
+
+    /* --- Sonnerie (deux notes, sans fichier audio) --- */
+    function sonnerie() {
+        try {
+            var AC = window.AudioContext || window.webkitAudioContext;
+            if (!AC) return;
+            var ctx = new AC();
+            var notes = [880, 1174.7]; // la 5, re 6
+            notes.forEach(function (freq, i) {
+                var t = ctx.currentTime + i * 0.18;
+                var osc = ctx.createOscillator();
+                var gain = ctx.createGain();
+                osc.type = 'sine';
+                osc.frequency.value = freq;
+                gain.gain.setValueAtTime(0.0001, t);
+                gain.gain.exponentialRampToValueAtTime(0.30, t + 0.02);
+                gain.gain.exponentialRampToValueAtTime(0.0001, t + 0.60);
+                osc.connect(gain);
+                gain.connect(ctx.destination);
+                osc.start(t);
+                osc.stop(t + 0.65);
+            });
+        } catch (e) { /* son indisponible : on continue sans */ }
+    }
+
+    /* --- Notification du navigateur (ou du service worker) --- */
+    function notifier(titre) {
+        var options = {
+            body: titre,
+            icon: URL_ICONE,
+            tag: 'nouvelle-annonce',
+            renotify: true
+        };
+        if ('serviceWorker' in navigator && navigator.serviceWorker.controller) {
+            navigator.serviceWorker.ready.then(function (reg) {
+                if (reg.active) reg.active.postMessage({ type: 'notification', titre: titre, options: options });
+            }).catch(function () {});
+            return;
+        }
+        if ('Notification' in window && Notification.permission === 'granted') {
+            try { new Notification('DIGITAL-BOARD — nouvelle annonce', options); } catch (e) {}
+        }
+    }
+
+    /* --- Bandeau discret en haut de la page --- */
+    function bandeau(titre) {
+        var d = document.createElement('div');
+        d.id = 'sonnerie-bandeau';
+        d.style.cssText = 'position:fixed;top:8px;right:8px;z-index:9999;background:#FFFFCC;' +
+            'border:2px solid #2F5496;border-radius:4px;padding:10px 14px;max-width:330px;' +
+            'font-family:"Times New Roman",serif;font-size:15px;box-shadow:0 3px 10px rgba(0,0,0,.25)';
+        d.innerHTML = '<strong style="color:#2F5496">🔔 Nouvelle annonce</strong><br>' +
+            titre + '<br><a href="' + URL_ACCUEIL + '">Voir le babillard →</a>';
+        document.body.appendChild(d);
+        setTimeout(function () { if (d.parentNode) d.parentNode.removeChild(d); }, 12000);
+    }
+
+    /* --- Verification periodique --- */
+    function verifier() {
+        fetch(URL_JSON, { headers: { 'Accept': 'application/json' } })
+            .then(function (r) { return r.ok ? r.json() : null; })
+            .then(function (d) {
+                if (!d || d.id === null || d.id === undefined) return;
+                var id = Number(d.id);
+                if (premier) {
+                    premier = false;
+                    var enregistre = Number(localStorage.getItem(CLE) || id);
+                    // nouvelle annonce apparue depuis la derniere visite : on sonne
+                    if (enregistre && id > enregistre) {
+                        dernier = id;
+                        localStorage.setItem(CLE, String(id));
+                        sonnerie(); notifier(d.titre); bandeau(d.titre);
+                        return;
+                    }
+                    dernier = id;
+                    localStorage.setItem(CLE, String(id));
+                    return;
+                }
+                if (dernier !== null && id > dernier) {
+                    dernier = id;
+                    localStorage.setItem(CLE, String(id));
+                    sonnerie(); notifier(d.titre); bandeau(d.titre);
+                }
+            })
+            .catch(function () { /* pas de reseau : on reessayera */ });
+    }
+
+    setInterval(verifier, 20000);
+    setTimeout(verifier, 3000);
+
+    /* --- Bouton "Notifications" : abonnement Web Push (type messagerie) --- */
+    var btn = document.getElementById('btn-sonnerie');
+    var URL_ETAT  = @json(url('notifications/etat'));
+    var URL_ABNON = @json(url('notifications/abonnement'));
+    var connecte  = @json(auth()->check());
+    var clePublique = null;
+    var abonne = false;
+
+    function majBouton() {
+        if (!btn) return;
+        btn.textContent = abonne ? '🔔 Notifications activées' : '🔔 Activer les notifications';
+        btn.title = abonne
+            ? 'Vous recevrez les nouvelles annonces sur cet appareil — cliquer pour désactiver'
+            : 'Recevoir une notification à chaque nouvelle annonce, même avec l\'application fermée';
+    }
+
+    function cleVersOctets(cle) {
+        var p = cle.replace(/-/g, '+').replace(/_/g, '/');
+        while (p.length % 4) p += '=';
+        var bin = atob(p), octets = new Uint8Array(bin.length);
+        for (var i = 0; i < bin.length; i++) octets[i] = bin.charCodeAt(i);
+        return octets;
+    }
+
+    function enTeteCsrf() {
+        var m = document.cookie.match(/XSRF-TOKEN=([^;]+)/);
+        return m ? decodeURIComponent(m[1]) : '';
+    }
+
+    function rafraichirEtat() {
+        if (!connecte || !btn) return;
+        fetch(URL_ETAT, { headers: { 'Accept': 'application/json' } })
+            .then(function (r) { return r.ok ? r.json() : null; })
+            .then(function (d) {
+                if (!d) return;
+                clePublique = d.cle_publique;
+                abonne = !!d.abonne;
+                majBouton();
+            })
+            .catch(function () { /* hors ligne : on reessaiera */ });
+    }
+
+    function desabonner() {
+        navigator.serviceWorker.ready.then(function (reg) {
+            return reg.pushManager.getSubscription();
+        }).then(function (abo) {
+            if (!abo) { abonne = false; majBouton(); return; }
+            var endpoint = abo.endpoint;
+            return abo.unsubscribe().then(function () {
+                return fetch(URL_ABNON, {
+                    method: 'DELETE',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Accept': 'application/json',
+                        'X-XSRF-TOKEN': enTeteCsrf()
+                    },
+                    body: JSON.stringify({ endpoint: endpoint })
+                });
+            });
+        }).then(function () {
+            abonne = false;
+            majBouton();
+        }).catch(function () { /* rien a retirer */ });
+    }
+
+    if (btn) {
+        btn.addEventListener('click', function () {
+            if (!connecte) {
+                alert('Connectez-vous pour activer les notifications.');
+                return;
+            }
+            if (!('Notification' in window) || !('serviceWorker' in navigator) || !('PushManager' in window)) {
+                alert('Ce navigateur ne gère pas les notifications push.');
+                return;
+            }
+            if (abonne) { desabonner(); return; }
+            if (!clePublique) { rafraichirEtat(); alert('Patientez un instant puis réessayez.'); return; }
+
+            Notification.requestPermission().then(function (p) {
+                if (p !== 'granted') {
+                    alert('Permission refusée : autorisez les notifications dans les réglages du navigateur.');
+                    return;
+                }
+                return navigator.serviceWorker.ready.then(function (reg) {
+                    return reg.pushManager.subscribe({
+                        userVisibleOnly: true,
+                        applicationServerKey: cleVersOctets(clePublique)
+                    });
+                }).then(function (abo) {
+                    return fetch(URL_ABNON, {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                            'Accept': 'application/json',
+                            'X-XSRF-TOKEN': enTeteCsrf()
+                        },
+                        body: JSON.stringify({
+                            endpoint: abo.endpoint,
+                            p256dh: abo.keys.p256dh,
+                            auth: abo.keys.auth
+                        })
+                    });
+                }).then(function (r) {
+                    if (!r.ok) throw new Error('enregistrement refuse');
+                    abonne = true;
+                    majBouton();
+                    sonnerie();
+                    alert('Notifications activées : vous serez prévenu des nouvelles annonces, même avec l\'application fermée.');
+                }).catch(function (e) {
+                    alert('Abonnement impossible : ' + e.message);
+                });
+            });
+        });
+
+        rafraichirEtat();
+    }
+
+    /* --- Application installable (PWA) --- */
+    if ('serviceWorker' in navigator) {
+        window.addEventListener('load', function () {
+            navigator.serviceWorker.register(@json(url('sw.js')), { scope: @json(rtrim(url('/'), '/') . '/') })
+                .catch(function () { /* service worker indisponible : l'appli reste utilisable */ });
+        });
+    }
+})();
+</script>
+
+</body>
+</html>

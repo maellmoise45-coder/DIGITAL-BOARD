@@ -1,0 +1,25 @@
+{
+    "name": "DIGITAL-BOARD — Babillard de l'IAI Yaoundé",
+    "short_name": "DIGITAL-BOARD",
+    "description": "Babillard virtuel de l'Institut Africain d'Informatique (IAI), Yaoundé : annonces, validation, notifications.",
+    "lang": "fr",
+    "dir": "ltr",
+    "start_url": "./",
+    "scope": "./",
+    "id": "digital-board-iai",
+    "display": "standalone",
+    "orientation": "portrait-primary",
+    "background_color": "#ffffff",
+    "theme_color": "#2F5496",
+    "categories": ["education", "news"],
+    "icons": [
+        { "src": "icones/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+        { "src": "icones/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+        { "src": "icones/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+    ],
+    "shortcuts": [
+        { "name": "Nouvelle annonce", "url": "./annonces/nouvelle" },
+        { "name": "Validation", "url": "./validation" },
+        { "name": "Contacter le président", "url": "./contact" }
+    ]
+}

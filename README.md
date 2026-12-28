@@ -1,0 +1,173 @@
+# DIGITAL-BOARD — Babillard virtuel de l'IAI Yaoundé
+
+Application web (PHP · Laravel · MySQL) qui remplace le babillard papier de
+l'**Institut Africain d'Informatique (IAI)** de Yaoundé : les annonces sont rédigées,
+validées puis publiées, et chaque étudiant les reçoit **sur son écran** — même avec
+l'application fermée.
+
+> Projet d'analyse et de conception. Toutes les données sont **fictives** (démonstration).
+
+---
+
+## Fonctionnalités
+
+| Domaine | Ce qui est fait |
+|---|---|
+| **Comptes** | activation par code (UC01), connexion (UC02), « rester connecté », rôles : admin, représentant, DAA, responsable de niveau, enseignant, président, étudiant |
+| **Annonces** | rédaction, brouillon, modification, pièce jointes, ciblage (école / classe / niveau / filière) |
+| **Validation** | validation **obligatoire** ou publication **directe** selon la catégorie (UC09), rejet motivé, délégation du représentant (UC11) |
+| **Gestion** | import de la base des étudiants en **Excel (.xlsx) ou CSV** (UC12), comptes et rôles (UC13), messages au président |
+| **Ergonomie** | assistant d'installation (téléphone / bureau), notifications **push** même application fermée, sonnerie, PWA installable, adapté aux mobiles |
+
+---
+
+## 1. Installation locale (XAMPP)
+
+```bat
+:: 1. copier ce dossier dans
+C:\xampp\htdocs\babillard
+
+:: 2. creer la base « babillard » puis importer le fichier fourni
+::    (phpMyAdmin > Importer > base_babillard.sql)
+
+:: 3. verifier .env  (DB_DATABASE, DB_USERNAME, DB_PASSWORD, APP_URL)
+
+:: 4. lier le dossier de stockage
+C:\xampp\php\php.exe artisan storage:link
+
+:: 5. demarrer Apache + MySQL, puis ouvrir
+http://127.0.0.1/babillard/
+```
+
+> **Important** : utilisez `127.0.0.1` et non `localhost` — certains navigateurs
+> bloquent les notifications sur `localhost`.
+
+Détails complets : [`LISTE_COMPTES_TESTS.md`](LISTE_COMPTES_TESTS.md) et
+`GUIDE_INSTALLATION.md` (livrés à côté du projet).
+
+---
+
+## 2. Comptes de test
+
+| Catégorie | Identifiants | Mot de passe |
+|---|---|---|
+| Personnel (6 rôles) | `ADMIN01` `REP01` `DAA01` `RESP02` `ENS01` `PRES01` | `password123` |
+| Étudiants actifs (10) | `IAI25001` … `IAI25037` (voir la liste) | `password123`, sauf `IAI25001` → `motdepasse123` |
+| Étudiants inactifs (30) | `IAI25006` … `IAI25040` | connexion **refusée** (test de l'activation UC01) |
+
+Liste complète et détaillée : **[`LISTE_COMPTES_TESTS.md`](LISTE_COMPTES_TESTS.md)**.
+
+---
+
+## 3. Comment l'administrateur crée les comptes
+
+Se connecter avec **`ADMIN01` / `password123`**, puis **trois méthodes** :
+
+### Méthode 1 — Import d'une liste (Excel ou CSV) : la plus rapide
+
+1. Menu **« Import Excel/CSV »** → choisir le fichier (`.xlsx` ou `.csv`).
+2. **« 2. Contrôler le fichier »** : l'application affiche un rapport
+   (lignes valides / lignes en erreur : doublons, matricule, e-mail…).
+3. **« 4. Confirmer et créer les comptes »** : les comptes sont créés **inactifs**,
+   chacun avec son **code d'activation**.
+
+Le fichier doit contenir les colonnes :
+`matricule, nom, prenom, email, niveau, classe, filiere`.
+
+### Méthode 2 — Par commande (automatique)
+
+```bat
+php artisan etudiants:importer "C:\listes\L2G_niveau2.xlsx"           :: analyse
+php artisan etudiants:importer "C:\listes\L2G_niveau2.xlsx" --creer   :: creation
+```
+
+### Méthode 3 — Un compte à la fois
+
+Menu **« Comptes »** → chercher l'étudiant, puis agir sur la ligne :
+
+| Bouton | Action |
+|---|---|
+| **Rôle** | attribuer un rôle (étudiant, enseignant, représentant, DAA…) |
+| **Activer / Désactiver** | ouvrir ou fermer l'accès ; à l'activation, mot de passe temporaire `password123` |
+| **Nouveau code** | générer un code d'activation valable 7 jours (à donner à l'étudiant, **UC01**) |
+| **Mot de passe** | réinitialiser le mot de passe |
+
+> Un compte créé par import ou par l'admin est **inactif** : l'étudiant termine lui-même
+> (UC01) avec son matricule, sa date de naissance et le code reçu.
+
+---
+
+## 4. Mise à jour de la base depuis Excel
+
+Voir la section 5 de `GUIDE_INSTALLATION.md` : interface, commande artisan, ou
+**tâche cron AlwaysData** (import automatique la nuit). Les modèles de listes sont dans
+`outils/` (`L2G_niveau2.xlsx`, `L1G_niveau1.xlsx`, `Niveau3_GL_SR.xlsx`) et se
+régénèrent avec `php outils/genere_listes.php`.
+
+---
+
+## 5. Notifications push (même application fermée)
+
+1. L'utilisateur clique sur **« 🔔 Activer les notifications »** et autorise.
+2. Son abonnement est enregistré dans la table `push_subscriptions`.
+3. À chaque annonce publiée, `App\Support\EnvoiPush` prévient tous les abonnés.
+4. La notification s'affiche sur l'écran ; un clic ouvre l'annonce.
+
+**Conditions** : HTTPS obligatoire en production, et conserver les clés
+`VAPID_PUBLIC_KEY` / `VAPID_PRIVATE_KEY` du fichier `.env`.
+
+---
+
+## 6. Déploiement sur AlwaysData
+
+1. Créer un site PHP (8.2+) + une base MySQL dans le panneau.
+2. Téléverser le dossier `public` comme **racine web**, le reste du projet à côté.
+3. Importer `base_babillard.sql`, adapter `.env` (`APP_URL`, `DB_*`).
+4. `php artisan storage:link && php artisan config:clear`
+5. **Activer HTTPS** (certificat gratuit) → indispensable aux notifications push.
+6. Facultatif : planifier `php artisan etudiants:importer ... --creer --silencieux`
+   dans « Tâches cron » pour mettre à jour les listes automatiquement.
+
+---
+
+## 7. Mettre le projet à jour sur GitHub
+
+```bat
+cd C:\xampp\htdocs\babillard
+
+git add .
+git commit -m "Description du changement"
+
+git push origin main
+```
+
+La première fois seulement (création du dépôt sur github.com → *New repository*,
+sans README) :
+
+```bat
+cd C:\xampp\htdocs\babillard
+git init
+git remote add origin https://github.com/VOTRE-COMME/DIGITAL-BOARD.git
+git add .
+git commit -m "Version initiale"
+git push -u origin main
+```
+
+---
+
+## Structure du projet
+
+```
+app/Http/Controllers/     15 contrôleurs (UC01 → UC15)
+app/Models/               User, Annonce, Ciblage, PieceJointe, Message, Classe, PushSubscription
+app/Support/              Categorie, EnvoiPush, ImportEtudiants
+app/Console/Commands/     etudiants:importer
+resources/views/          blade (layout, installation, admin, validation, …)
+public/                   index.php, sw.js, manifest.json, icones/, fichiers/
+routes/web.php            31 routes
+outils/                   générateurs de fichiers Excel des listes
+```
+
+**Auteur du projet :** MOISE — *Institut Africain d'Informatique (IAI), Yaoundé.*
+Paul Biya Technological Centre of Excellence, P.O. Box 13719 Yaoundé,
+tél. (237) 227 29 958, www.iaicameroun.com.

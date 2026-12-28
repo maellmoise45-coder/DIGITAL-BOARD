@@ -1,0 +1,16 @@
+﻿/node_modules
+/vendor
+/public/storage
+/storage/*.key
+Homestead.json
+Homestead.yaml
+auth.json
+.phpunit.result.cache
+npm-debug.log
+yarn-error.log
+
+# fichiers generes par Laravel (on garde les dossiers, pas leur contenu)
+/storage/framework/sessions/*
+/storage/framework/cache/data/*
+/storage/framework/views/*
+/storage/logs/*
