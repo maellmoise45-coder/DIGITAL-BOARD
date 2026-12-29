@@ -31,8 +31,9 @@
             <textarea id="contenu" name="contenu" required>{{ old('contenu') }}</textarea>
             @error('contenu')<div class="champ-erreur">{{ $message }}</div>@enderror
 
-            <label for="pieces">Pièces jointes (PDF, image, 10 Mo max. par fichier)</label>
-            <input type="file" id="pieces" name="pieces[]" multiple>
+            <label for="pieces">Pièces jointes — PDF, Word (docx), Excel (xlsx), PowerPoint (pptx), photos, 10 Mo max. par fichier</label>
+            <input type="file" id="pieces" name="pieces[]" multiple
+                   accept=".pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.png,.jpg,.jpeg,.gif,.webp,.txt,.csv">
             @error('pieces')<div class="champ-erreur">{{ $message }}</div>@enderror
             @error('pieces.*')<div class="champ-erreur">{{ $message }}</div>@enderror
         </div>

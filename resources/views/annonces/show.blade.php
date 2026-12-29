@@ -44,13 +44,37 @@
                             <td>{{ $piece->nom_original }}</td>
                             <td>{{ $piece->tailleLisible() }}</td>
                             <td>{{ $piece->mime ?? '—' }}</td>
-                            <td>
-                                <a class="bouton bouton-petit" href="{{ url('telecharger/') . '/' . ($piece->id) }}">Télécharger</a>
+                            <td style="white-space:nowrap">
+                                @if($piece->mime && str_starts_with($piece->mime, 'image/'))
+                                    <a class="bouton bouton-petit" target="_blank" rel="noopener"
+                                       href="{{ url('voir/') . '/' . ($piece->id) }}">👁 Voir l'image</a>
+                                @else
+                                    <a class="bouton bouton-petit" target="_blank" rel="noopener"
+                                       href="{{ url('voir/') . '/' . ($piece->id) }}">👁 Ouvrir</a>
+                                @endif
+                                <a class="bouton bouton-secondaire bouton-petit"
+                                   href="{{ url('telecharger/') . '/' . ($piece->id) }}">⬇ Télécharger</a>
                             </td>
                         </tr>
+                        @if($piece->mime && str_starts_with($piece->mime, 'image/'))
+                            <tr>
+                                <td colspan="4" style="text-align:center;background:#fafbfc">
+                                    <a target="_blank" rel="noopener" href="{{ url('voir/') . '/' . ($piece->id) }}">
+                                        <img src="{{ url('voir/') . '/' . ($piece->id) }}"
+                                             alt="{{ $piece->nom_original }}"
+                                             style="max-height:220px;max-width:100%;border:1px solid #D9D9D9;border-radius:3px">
+                                    </a>
+                                </td>
+                            </tr>
+                        @endif
                     @endforeach
                 </tbody>
             </table>
+            <p class="petit" style="margin-top:8px">
+                Cliquez sur <strong>Ouvrir</strong> pour consulter le document à l'écran
+                (comme dans une messagerie) : PDF, Word, Excel, PowerPoint et photos.
+                <strong>Télécharger</strong> enregistre le fichier sur votre appareil.
+            </p>
         @endif
     </div>
 

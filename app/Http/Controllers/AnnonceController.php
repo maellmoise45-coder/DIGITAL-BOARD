@@ -23,6 +23,7 @@ class AnnonceController
     {
         $requete = Annonce::query()
             ->where('statut', 'publiee')
+            ->nonArchivees()
             ->visiblesPour($request->user())
             ->with(['auteur', 'ciblages', 'pieces'])
             ->orderByDesc('publiee_le');
@@ -69,6 +70,7 @@ class AnnonceController
     {
         $base = Annonce::query()
             ->where('statut', 'publiee')
+            ->nonArchivees()
             ->visiblesPour($request->user());
 
         $derniere = (clone $base)
@@ -109,6 +111,27 @@ class AnnonceController
         }
 
         return Storage::disk('public')->download($piece->chemin, $piece->nom_original);
+    }
+
+    /**
+     * Apercu du document dans le navigateur (type messagerie) :
+     * le PDF s'ouvre a l'ecran, on peut ensuite l'enregistrer.
+     */
+    public function voir(Request $request, int $id)
+    {
+        $piece = PieceJointe::with('annonce')->findOrFail($id);
+
+        if (! $this->estVisible($request, $piece->annonce)) {
+            abort(403, 'Cette pièce jointe n\'est pas destinée à votre profil.');
+        }
+
+        if (! Storage::disk('public')->exists($piece->chemin)) {
+            abort(404, 'Fichier introuvable sur le serveur.');
+        }
+
+        return Storage::disk('public')->response($piece->chemin, $piece->nom_original, [
+            'Content-Disposition' => 'inline; filename="' . addslashes($piece->nom_original) . '"',
+        ]);
     }
 
     /** UC07 : formulaire de redaction. */
@@ -271,6 +294,70 @@ class AnnonceController
             ->get();
 
         return view('annonces.mes', ['annonces' => $annonces]);
+    }
+
+    /**
+     * Archives : les annonces rangees restent consultables
+     * sans saturer la page d'accueil.
+     */
+    public function archives(Request $request)
+    {
+        $requete = Annonce::query()
+            ->where('statut', 'publiee')
+            ->archivees()
+            ->visiblesPour($request->user())
+            ->with(['auteur', 'ciblages', 'pieces'])
+            ->orderByDesc('archivee_le');
+
+        if ($request->filled('recherche')) {
+            $mot = trim($request->input('recherche'));
+            $requete->where(function ($q) use ($mot) {
+                $q->where('titre', 'like', '%' . $mot . '%')
+                    ->orWhere('contenu', 'like', '%' . $mot . '%');
+            });
+        }
+
+        return view('annonces.archives', [
+            'annonces' => $requete->paginate(10)->withQueryString(),
+            'recherche' => $request->input('recherche', ''),
+        ]);
+    }
+
+    /** Ranger une annonce dans les archives (l'auteur ou l'admin). */
+    public function archiver(Request $request, int $id)
+    {
+        $annonce = Annonce::findOrFail($id);
+
+        if (! $this->peutRanger($request, $annonce)) {
+            abort(403, 'Seul l\'auteur ou un administrateur peut archiver cette annonce.');
+        }
+
+        $annonce->update(['archivee_le' => now()]);
+
+        return back()->with('succes', 'Annonce rangée dans les archives. Elle reste consultable depuis la rubrique Archives.');
+    }
+
+    /** Remettre une annonce archivee sur le babillard. */
+    public function desarchiver(Request $request, int $id)
+    {
+        $annonce = Annonce::findOrFail($id);
+
+        if (! $this->peutRanger($request, $annonce)) {
+            abort(403, 'Seul l\'auteur ou un administrateur peut remettre cette annonce sur le babillard.');
+        }
+
+        $annonce->update(['archivee_le' => null]);
+
+        return back()->with('succes', 'Annonce remise sur le babillard.');
+    }
+
+    /** L'utilisateur a le droit de ranger cette annonce ? */
+    private function peutRanger(Request $request, Annonce $annonce): bool
+    {
+        $utilisateur = $request->user();
+
+        return $utilisateur !== null
+            && ($utilisateur->estAdmin() || $utilisateur->id === $annonce->auteur_id);
     }
 
     /* ------------------------------------------------------------------ */

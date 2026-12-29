@@ -122,6 +122,7 @@
     <span class="logo">DIGITAL-BOARD <span style="font-weight:normal;font-size:15px;opacity:.9">— Babillard de l'IAI Yaoundé</span></span>
     <nav>
         <a href="{{ url('/') }}">Accueil</a>
+        <a href="{{ url('archives') }}">📦 Archives</a>
         <a href="{{ url('installation') }}">📱 Installer l'app</a>
         @auth
             <a href="{{ url('mes-annonces') }}">Mes annonces</a>

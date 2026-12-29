@@ -30,13 +30,21 @@ class EnvoiPush
             return 0;   // cles non configurees : rien a envoyer
         }
 
-        $webpush = new WebPush([
-            'VAPID' => [
-                'subject'    => config('push.vapid.subject'),
-                'publicKey'  => $public,
-                'privateKey' => $prive,
-            ],
-        ]);
+        try {
+            $webpush = new WebPush([
+                'VAPID' => [
+                    'subject'    => config('push.vapid.subject'),
+                    'publicKey'  => $public,
+                    'privateKey' => $prive,
+                ],
+            ]);
+        } catch (\Throwable $e) {
+            // Extension curl absente ou cle invalide : la publication
+            // ne doit jamais echouer a cause d'une notification.
+            logger()->warning('Notification push indisponible : ' . $e->getMessage());
+
+            return 0;
+        }
 
         $payload = json_encode([
             'titre'   => $titre,
@@ -47,21 +55,21 @@ class EnvoiPush
         $envoyees = 0;
 
         foreach (PushSubscription::all() as $abonnement) {
-            $subscription = Subscription::create([
-                'endpoint' => $abonnement->endpoint,
-                'keys'     => [
-                    'p256dh' => $abonnement->p256dh,
-                    'auth'   => $abonnement->auth,
-                ],
-            ]);
-
             try {
+                $subscription = Subscription::create([
+                    'endpoint' => $abonnement->endpoint,
+                    'keys'     => [
+                        'p256dh' => $abonnement->p256dh,
+                        'auth'   => $abonnement->auth,
+                    ],
+                ]);
+
                 $rapport = $webpush->sendOneNotification($subscription, $payload);
 
                 if ($rapport->isSuccess()) {
                     $envoyees++;
                 } elseif ($rapport->isSubscriptionExpired()) {
-                    $abonnement->delete();   // navigateur changé : on nettoie
+                    $abonnement->delete();   // navigateur change : on nettoie
                 }
             } catch (\Throwable $e) {
                 logger()->warning('Notification push impossible : ' . $e->getMessage());

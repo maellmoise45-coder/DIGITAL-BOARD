@@ -19,7 +19,9 @@ use Illuminate\Support\Facades\Route;
 Route::get('/', [AnnonceController::class, 'index']);
 Route::get('/installation', fn () => view('installation'))->name('installation');
 Route::get('/annonce/{id}', [AnnonceController::class, 'show'])->whereNumber('id');
+Route::get('/archives', [AnnonceController::class, 'archives'])->name('archives');
 Route::get('/telecharger/{id}', [AnnonceController::class, 'telecharger'])->whereNumber('id');
+Route::get('/voir/{id}', [AnnonceController::class, 'voir'])->whereNumber('id');
 
 /* Sonnerie : derniere annonce visible (JSON appele par le gabarit). */
 Route::get('/notifications/nouvelles', [AnnonceController::class, 'nouvelles']);
@@ -41,6 +43,10 @@ Route::middleware('auth')->group(function () {
     Route::get('/annonces/nouvelle', [AnnonceController::class, 'create'])->middleware($auteurs);
     Route::post('/annonces', [AnnonceController::class, 'store'])->middleware($auteurs);
     Route::get('/mes-annonces', [AnnonceController::class, 'mes'])->name('mes-annonces');
+
+    /* Ranger / remettre une annonce (archives du babillard). */
+    Route::post('/annonces/{id}/archiver', [AnnonceController::class, 'archiver'])->whereNumber('id');
+    Route::post('/annonces/{id}/desarchiver', [AnnonceController::class, 'desarchiver'])->whereNumber('id');
 
     /* UC08 : soumettre a validation. */
     Route::post('/annonces/{id}/soumettre', [ValidationController::class, 'soumettre'])->whereNumber('id');

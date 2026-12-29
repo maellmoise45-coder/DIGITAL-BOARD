@@ -36,6 +36,7 @@ class Annonce extends Model
         'soumise_le',
         'publiee_le',
         'traitee_le',
+        'archivee_le',
     ];
 
     protected function casts(): array
@@ -44,7 +45,14 @@ class Annonce extends Model
             'soumise_le' => 'datetime',
             'publiee_le' => 'datetime',
             'traitee_le' => 'datetime',
+            'archivee_le' => 'datetime',
         ];
+    }
+
+    /** Annonce rangee dans les archives ? */
+    public function estArchivee(): bool
+    {
+        return $this->archivee_le !== null;
     }
 
     public function auteur(): BelongsTo
@@ -137,6 +145,16 @@ class Annonce extends Model
                 });
             }
         });
+    }
+
+    public function scopeNonArchivees(Builder $q): Builder
+    {
+        return $q->whereNull('archivee_le');
+    }
+
+    public function scopeArchivees(Builder $q): Builder
+    {
+        return $q->whereNotNull('archivee_le');
     }
 
     /** Destinataires lisibles : "Toute l'école", "Niveau 2"... */

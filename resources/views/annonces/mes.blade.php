@@ -55,6 +55,20 @@
                             @else
                                 <a class="bouton bouton-secondaire bouton-petit" href="{{ url('annonce/') . '/' . ($annonce->id) }}">Voir</a>
                             @endif
+
+                            @if($annonce->statut === 'publiee')
+                                @if($annonce->estArchivee())
+                                    <form method="POST" action="{{ url('annonces') . '/' . ($annonce->id) . '/desarchiver' }}" style="display:inline">
+                                        @csrf
+                                        <button class="bouton bouton-vert bouton-petit" type="submit" title="Remettre sur le babillard">↩ Remettre</button>
+                                    </form>
+                                @else
+                                    <form method="POST" action="{{ url('annonces') . '/' . ($annonce->id) . '/archiver'" style="display:inline">
+                                        @csrf
+                                        <button class="bouton bouton-petit" type="submit" title="Ranger dans les archives (reste consultable)">📦 Archiver</button>
+                                    </form>
+                                @endif
+                            @endif
                         </td>
                     </tr>
                 @endforeach
