@@ -1,4 +1,7 @@
-﻿/node_modules
+# secrets locaux (jamais pousses)
+.env
+
+/node_modules
 /vendor
 /public/storage
 /storage/*.key

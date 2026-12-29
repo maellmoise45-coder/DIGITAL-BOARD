@@ -9,6 +9,21 @@ l'application fermée.
 
 ---
 
+## 🌐 Application en ligne
+
+| | |
+|---|---|
+| **Adresse** | **https://digitalelect.alwaysdata.net/board/** |
+| Hébergeur | AlwaysData (plan Free) — PHP 8.4 · MariaDB · HTTPS Let's Encrypt |
+| Base | `digitalelect_babillard` (15 tables, 46 comptes, 12 annonces) |
+| Compte admin | `ADMIN01` / `password123` |
+| Emplacement serveur | `/home/digitalelect/board/` (à côté de Digital-Elect, qui n'est pas touché) |
+
+> Le site s'ouvre aussi sur **http://** : il est **redirigé automatiquement vers https://**
+> (obligatoire pour les notifications push).
+
+---
+
 ## Fonctionnalités
 
 | Domaine | Ce qui est fait |
@@ -123,15 +138,51 @@ régénèrent avec `php outils/genere_listes.php`.
 
 ---
 
-## 6. Déploiement sur AlwaysData
+## 6. Déploiement sur AlwaysData — FAIT ✅
 
-1. Créer un site PHP (8.2+) + une base MySQL dans le panneau.
-2. Téléverser le dossier `public` comme **racine web**, le reste du projet à côté.
-3. Importer `base_babillard.sql`, adapter `.env` (`APP_URL`, `DB_*`).
-4. `php artisan storage:link && php artisan config:clear`
-5. **Activer HTTPS** (certificat gratuit) → indispensable aux notifications push.
-6. Facultatif : planifier `php artisan etudiants:importer ... --creer --silencieux`
-   dans « Tâches cron » pour mettre à jour les listes automatiquement.
+Le site est **déjà en ligne** : https://digitalelect.alwaysdata.net/board/
+
+**Configuration retenue** (à reprendre pour un re-déploiement) :
+
+| Élément | Valeur |
+|---|---|
+| Site | `digitalelect.alwaysdata.net/board` (site #1126970, PHP 8.4) |
+| Racine web | `/home/digitalelect/board/public/` |
+| Base MySQL | `digitalelect_babillard` @ `mysql-digitalelect.alwaysdata.net` |
+| Utilisateur MySQL | `digitalelect` |
+| SSH | `ssh-digitalelect.alwaysdata.net`, utilisateur `digitalelect` |
+| HTTPS | Let's Encrypt, **forcé** (redirige le http vers https) |
+
+**Étapes suivies** (à refaire tel quel si besoin) :
+
+```bash
+# 1. déposer le code (SANS vendor : le réseau local est lent)
+#    pscp app_light.zip digitalelect@ssh-digitalelect.alwaysdata.net:~/app_light.zip
+unzip -q app_light.zip -d /home/digitalelect/board
+
+# 2. dépendances installées SUR LE SERVEUR (rapide)
+cd /home/digitalelect/board
+composer config -g repos.packagist composer https://repo.packagist.org
+rm -f composer.lock                       # le lock pointait vers un miroir chinois
+composer install --no-dev --optimize-autoloader --no-interaction --no-scripts
+
+# 3. stockage + cache
+mkdir -p storage/framework/{sessions,views,cache/data} storage/logs storage/app/public
+php artisan storage:link --force
+php artisan config:clear && php artisan route:clear && php artisan view:clear
+
+# 4. base de données
+MYSQL_PWD=*** mysql -h mysql-digitalelect.alwaysdata.net -u digitalelect \
+     digitalelect_babillard < base_babillard.sql
+```
+
+> ⚠️ **Piège rencontré** : le miroir Composer Tencent
+> (`mirrors.cloud.tencent.com`) était écrit dans `composer.json` **et** dans
+> `composer.lock` → les paquets ne se téléchargeaient pas depuis AlwaysData.
+> Corrigé : le miroir n'est plus dans le projet.
+
+**Facultatif** : planifier `php artisan etudiants:importer ... --creer --silencieux`
+dans « Tâches cron » du panneau pour mettre à jour les listes automatiquement.
 
 ---
 
