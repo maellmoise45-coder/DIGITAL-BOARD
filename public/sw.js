@@ -13,7 +13,7 @@
 
 'use strict';
 
-const VERSION = 'digital-board-v2';
+const VERSION = 'digital-board-v3-logo';
 
 self.addEventListener('install', function () {
     self.skipWaiting();

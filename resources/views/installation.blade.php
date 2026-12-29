@@ -30,6 +30,10 @@
         padding: 26px 16px 40px;
     }
     .haut { text-align: center; color: #fff; margin-bottom: 18px; }
+    .haut .logo-install {
+        width: 74px; height: 74px; border-radius: 18px; display: block;
+        margin: 0 auto 12px; box-shadow: 0 6px 20px rgba(0,0,0,.28);
+    }
     .haut .marque {
         display: inline-block; background: #fff; color: var(--bleu);
         font-weight: bold; letter-spacing: 2px; padding: 8px 18px;
@@ -122,6 +126,7 @@
 <div class="zone">
 
     <div class="haut">
+        <img src="{{ url('logo.png') }}" alt="" class="logo-install">
         <span class="marque">DIGITAL-BOARD</span>
         <p>Babillard virtuel de l'IAI Yaoundé — installez-le comme une vraie application</p>
     </div>

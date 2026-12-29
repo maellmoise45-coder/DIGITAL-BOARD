@@ -9,8 +9,9 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="DIGITAL-BOARD">
+<link rel="icon" href="{{ url('favicon.ico') }}" sizes="any" type="image/x-icon">
 <link rel="icon" href="{{ url('icones/icon-192.png') }}" sizes="192x192" type="image/png">
-<link rel="apple-touch-icon" href="{{ url('icones/icon-192.png') }}">
+<link rel="apple-touch-icon" href="{{ url('icones/icon-512.png') }}">
 <style>
     :root {
         --bleu-fonce: #2F5496;
@@ -39,7 +40,8 @@
         align-items: center;
         gap: 14px;
     }
-    header.entete .logo { font-size: 19px; font-weight: bold; letter-spacing: .5px; }
+    header.entete .logo { font-size: 19px; font-weight: bold; letter-spacing: .5px; display: flex; align-items: center; gap: 9px; }
+    header.entete .logo-img { width: 30px; height: 30px; border-radius: 7px; display: block; }
     header.entete nav { display: flex; flex-wrap: wrap; gap: 12px; font-size: 15px; }
     header.entete nav a { color: var(--bleu-clair); text-decoration: none; }
     header.entete nav a:hover { text-decoration: underline; }
@@ -119,7 +121,7 @@
 <body>
 
 <header class="entete">
-    <span class="logo">DIGITAL-BOARD <span style="font-weight:normal;font-size:15px;opacity:.9">— Babillard de l'IAI Yaoundé</span></span>
+    <span class="logo"><img src="{{ url('logo.png') }}" alt="Logo DIGITAL-BOARD" class="logo-img"> DIGITAL-BOARD <span style="font-weight:normal;font-size:15px;opacity:.9">— Babillard de l'IAI Yaoundé</span></span>
     <nav>
         <a href="{{ url('/') }}">Accueil</a>
         <a href="{{ url('archives') }}">📦 Archives</a>
