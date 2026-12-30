@@ -164,7 +164,7 @@ class AnnonceController
             'titre' => ['required', 'string', 'max:150'],
             'contenu' => ['required', 'string', 'max:20000'],
             'categorie' => ['required', Rule::in(Categorie::cles())],
-            'action' => ['required', Rule::in(['brouillon', 'soumise', 'publiee'])],
+            'action' => ['nullable', Rule::in(['brouillon', 'soumise', 'publiee'])],
             'cible_ecole' => ['nullable', 'boolean'],
             'cible_personnel' => ['nullable', 'boolean'],
             'niveaux' => ['nullable', 'array'],
@@ -196,32 +196,44 @@ class AnnonceController
         }
         $cibles = array_values(array_unique($cibles, SORT_REGULAR));
 
+        /* --- Etape 7 : l'enseignant ne cible QUE des classes --- */
+        if ($utilisateur->estEnseignant()) {
+            $typesHorsClasse = array_diff(array_column($cibles, 'type'), ['classe']);
+            if (count($cibles) === 0 || $typesHorsClasse !== []) {
+                return back()->withInput()->withErrors([
+                    'cible' => 'Enseignant : choisissez uniquement des classes précises — '
+                        . 'jamais toute l\'école, un niveau ou une filière.',
+                ]);
+            }
+        }
+
         if (count($cibles) === 0) {
             return back()->withInput()->withErrors(['cible' => 'Choisissez au moins une cible (école, personnel, niveau, filière ou classe).']);
         }
 
-        /* --- Regles de validation (annexe 2 + UC10) --- */
-        $categorie = $donnees['categorie'];
-        if ($donnees['action'] === 'publiee') {
-            if (! Categorie::publicationDirectePossible($categorie)) {
-                return back()->withInput()->withErrors([
-                    'action' => 'La catégorie « ' . Categorie::libelle($categorie) . ' » exige une validation : elle ne peut pas être publiée directement.',
-                ]);
-            }
-            if (! $utilisateur->peutPublierDirectement()) {
-                return back()->withInput()->withErrors([
-                    'action' => 'Votre rôle ne permet pas de publier directement : soumettez l\'annonce à validation.',
-                ]);
-            }
+        /* --- Seul l'administrateur peut exiger la publication directe --- */
+        if (($donnees['action'] ?? null) === 'publiee' && ! $utilisateur->peutPublierDirectement()) {
+            return back()->withInput()->withErrors([
+                'action' => 'Votre rôle ne permet pas de publier directement : soumettez l\'annonce à validation.',
+            ]);
         }
 
-        if ($donnees['action'] === 'soumise' && ! Categorie::validationRequise($categorie)
-            && ! $utilisateur->peutPublierDirectement()) {
-            return back()->withInput()->withErrors(['action' => 'Cette catégorie peut être publiée directement.']);
+        /* --- Circuit impose par le role (etapes 5 et 6) --- */
+        $categorie = $donnees['categorie'];
+        $choix = $donnees['action'] ?? null;
+        if ($utilisateur->estPresident()) {
+            $statut = 'soumise';        // (5) president : toujours sous validation
+        } elseif ($utilisateur->peutPublierDirectement()) {
+            // (6) administrateur : publication directe par defaut,
+            // mais il peut choisir de soumettre ou d'enregistrer en brouillon.
+            $statut = in_array($choix, ['soumise', 'brouillon'], true) ? $choix : 'publiee';
+        } elseif ($choix === 'brouillon') {
+            $statut = 'brouillon';
+        } else {
+            $statut = 'soumise';        // enseignant : soumis a validation
         }
 
         /* --- Enregistrement --- */
-        $statut = $donnees['action'];
         $annonce = Annonce::create([
             'titre' => $donnees['titre'],
             'contenu' => $donnees['contenu'],

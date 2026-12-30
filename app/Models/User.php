@@ -91,6 +91,12 @@ class User extends Authenticatable
         return $this->role !== 'etudiant';
     }
 
+    /** L'etudiant : consultation, telechargement, notifications — aucune interaction. */
+    public function estEtudiant(): bool
+    {
+        return $this->role === 'etudiant';
+    }
+
     public function estAdmin(): bool
     {
         return $this->role === 'super_admin';
@@ -118,6 +124,18 @@ class User extends Authenticatable
     public function gererComptes(): bool
     {
         return $this->role === 'super_admin';
+    }
+
+    /** Etape 5 : le president soumet toujours ses communiqes a validation. */
+    public function estPresident(): bool
+    {
+        return $this->role === 'president';
+    }
+
+    /** Etape 7 : l'enseignant ne cible que des classes. */
+    public function estEnseignant(): bool
+    {
+        return $this->role === 'enseignant';
     }
 
     /** Niveau de l'utilisateur : celui de sa classe ou celui de sa responsabilite. */

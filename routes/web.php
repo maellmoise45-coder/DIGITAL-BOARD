@@ -43,9 +43,12 @@ Route::post('/deconnexion', [AuthController::class, 'deconnexion'])->middleware(
 Route::middleware('auth')->group(function () {
     /* UC07, UC14, UC15 : rediger, cibler, attacher. */
     $auteurs = 'role:administrateur,enseignant,president,super_admin';
+    /* Personnel uniquement : l'etudiant n'a aucune interaction (consultation,
+       telechargement, notifications — c'est tout). */
+    $personnel = 'role:administrateur,enseignant,president,super_admin';
     Route::get('/annonces/nouvelle', [AnnonceController::class, 'create'])->middleware($auteurs);
     Route::post('/annonces', [AnnonceController::class, 'store'])->middleware($auteurs);
-    Route::get('/mes-annonces', [AnnonceController::class, 'mes'])->name('mes-annonces');
+    Route::get('/mes-annonces', [AnnonceController::class, 'mes'])->name('mes-annonces')->middleware($personnel);
 
     /* Ranger / remettre une annonce (archives du babillard). */
     Route::post('/annonces/{id}/archiver', [AnnonceController::class, 'archiver'])->whereNumber('id');
@@ -59,9 +62,9 @@ Route::middleware('auth')->group(function () {
     Route::post('/validation/{id}/valider', [ValidationController::class, 'valider'])->whereNumber('id')->middleware('role:administrateur,super_admin');
     Route::post('/validation/{id}/rejeter', [ValidationController::class, 'rejeter'])->whereNumber('id')->middleware('role:administrateur,super_admin');
 
-    /* UC06 : contacter le president. */
-    Route::get('/contact', [ContactController::class, 'formulaire']);
-    Route::post('/contact', [ContactController::class, 'envoyer']);
+    /* UC06 : contacter le president (pas pour les etudiants : aucune interaction). */
+    Route::get('/contact', [ContactController::class, 'formulaire'])->middleware($personnel);
+    Route::post('/contact', [ContactController::class, 'envoyer'])->middleware($personnel);
     Route::get('/messages', [ContactController::class, 'boite'])->middleware('role:president,super_admin');
     Route::post('/messages/{id}/lu', [ContactController::class, 'marquerLu'])->whereNumber('id')->middleware('role:president,super_admin');
 

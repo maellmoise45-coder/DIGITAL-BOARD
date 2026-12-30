@@ -53,10 +53,20 @@ class ValidationController
 
         /* Notification push : les abonnes sont prevenus de la publication. */
         EnvoiPush::envoyer(
-            'Annonce validée — DIGITAL-BOARD',
+            'Nouvelle annonce — DIGITAL-BOARD',
             $annonce->titre,
             url('/annonce/' . $annonce->id)
         );
+
+        /* Etape 5 : l'auteur est prevenu du statut de son communique. */
+        if ($annonce->auteur) {
+            EnvoiPush::envoyerA(
+                $annonce->auteur,
+                'Votre annonce est validée — DIGITAL-BOARD',
+                '« ' . $annonce->titre . ' » est maintenant publiée.',
+                url('/annonce/' . $annonce->id)
+            );
+        }
 
         return back()->with('succes', 'Annonce « ' . $annonce->titre . ' » validée et publiée.');
     }
@@ -85,6 +95,16 @@ class ValidationController
             'traitee_le' => now(),
         ]);
 
+        /* Etape 5 : l'auteur est prevenu du rejet et du motif. */
+        if ($annonce->auteur) {
+            EnvoiPush::envoyerA(
+                $annonce->auteur,
+                'Votre annonce est rejetée — DIGITAL-BOARD',
+                '« ' . $annonce->titre . ' » — motif : ' . $donnees['motif'],
+                url('/mes-annonces')
+            );
+        }
+
         return back()->with('succes', 'Annonce rejetée : l\'auteur est prévenu.');
     }
 
@@ -100,10 +120,6 @@ class ValidationController
 
         if (! in_array($annonce->statut, ['brouillon', 'rejettee'], true)) {
             return back()->withErrors(['statut' => 'Cette annonce n\'est pas en état d\'être soumise.']);
-        }
-
-        if (! $annonce->validationRequise() && $utilisateur->peutPublierDirectement()) {
-            return back()->withErrors(['statut' => 'Cette catégorie peut être publiée directement (UC10).']);
         }
 
         $annonce->update([

@@ -3,6 +3,7 @@
 namespace App\Support;
 
 use App\Models\PushSubscription;
+use App\Models\User;
 use Minishlink\WebPush\Subscription;
 use Minishlink\WebPush\WebPush;
 
@@ -22,6 +23,26 @@ class EnvoiPush
      * @return int                  nombre de notifications envoyées
      */
     public static function envoyer(string $titre, string $message, ?string $url = null): int
+    {
+        return self::envoyerVers(PushSubscription::query(), $titre, $message, $url);
+    }
+
+    /**
+     * Notification personnelle : uniquement a un utilisateur donne
+     * (etape 5 — notification du statut a l'auteur du communique).
+     */
+    public static function envoyerA(User $utilisateur, string $titre, string $message, ?string $url = null): int
+    {
+        return self::envoyerVers(
+            PushSubscription::where('user_id', $utilisateur->id),
+            $titre,
+            $message,
+            $url
+        );
+    }
+
+    /** @param  \Illuminate\Database\Eloquent\Builder $query abonnements cibles */
+    private static function envoyerVers($query, string $titre, string $message, ?string $url = null): int
     {
         $public = config('push.vapid.public_key');
         $prive  = config('push.vapid.private_key');
@@ -54,7 +75,7 @@ class EnvoiPush
 
         $envoyees = 0;
 
-        foreach (PushSubscription::all() as $abonnement) {
+        foreach ($query->get() as $abonnement) {
             try {
                 $subscription = Subscription::create([
                     'endpoint' => $abonnement->endpoint,

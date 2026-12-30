@@ -127,7 +127,9 @@
         <a href="{{ url('archives') }}">📦 Archives</a>
         <a href="{{ url('installation') }}">📱 Installer l'app</a>
         @auth
-            <a href="{{ url('mes-annonces') }}">Mes annonces</a>
+            @unless(auth()->user()->estEtudiant())
+                <a href="{{ url('mes-annonces') }}">Mes annonces</a>
+            @endunless
             @if(auth()->user()->peutRediger())
                 <a href="{{ url('annonces/nouvelle') }}">Nouvelle annonce</a>
             @endif
@@ -141,7 +143,9 @@
                 <a href="{{ url('admin/import') }}">Import Excel/CSV</a>
                 <a href="{{ url('admin/comptes') }}">Comptes</a>
             @endif
-            <a href="{{ url('contact') }}">Contacter le président</a>
+            @unless(auth()->user()->estEtudiant())
+                <a href="{{ url('contact') }}">Contacter le président</a>
+            @endunless
         @endauth
     </nav>
     <div class="droite">

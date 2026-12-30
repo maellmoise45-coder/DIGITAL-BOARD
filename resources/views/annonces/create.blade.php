@@ -21,7 +21,6 @@
                 @foreach($categories as $cle => $info)
                     <option value="{{ $cle }}" @selected(old('categorie') === $cle)>
                         {{ $info['libelle'] }}
-                        ({{ $info['validation'] ? 'validation obligatoire' : 'publication directe' }})
                     </option>
                 @endforeach
             </select>
@@ -45,40 +44,47 @@
             <fieldset>
                 <legend>Destinataires</legend>
 
-                <label class="case">
-                    <input type="checkbox" name="cible_ecole" value="1" @checked(old('cible_ecole'))>
-                    Toute l'école
-                </label>
-                <label class="case">
-                    <input type="checkbox" name="cible_personnel" value="1" @checked(old('cible_personnel'))>
-                    Personnel uniquement (enseignants et administration)
-                </label>
+                @if(auth()->user()->estEnseignant())
+                    <div class="encart" style="background:#eef4ff;border-left:4px solid #2f5496;padding:10px 14px;border-radius:6px;margin-bottom:12px">
+                        <strong>Enseignant :</strong> vous ne ciblez que des <strong>classes précises</strong> —
+                        jamais toute l'école, un niveau ou une filière (règle de l'étape 7).
+                    </div>
+                @else
+                    <label class="case">
+                        <input type="checkbox" name="cible_ecole" value="1" @checked(old('cible_ecole'))>
+                        Toute l'école
+                    </label>
+                    <label class="case">
+                        <input type="checkbox" name="cible_personnel" value="1" @checked(old('cible_personnel'))>
+                        Personnel uniquement (enseignants et administration)
+                    </label>
 
-                <div class="ligne" style="margin-top:10px">
-                    <div>
-                        <strong>Niveaux</strong>
-                        @foreach($niveaux as $n)
-                            <label class="case">
-                                <input type="checkbox" name="niveaux[]" value="{{ $n }}"
-                                       @checked(in_array($n, (array) old('niveaux', [])))>
-                                Niveau {{ $n }}
-                            </label>
-                        @endforeach
+                    <div class="ligne" style="margin-top:10px">
+                        <div>
+                            <strong>Niveaux</strong>
+                            @foreach($niveaux as $n)
+                                <label class="case">
+                                    <input type="checkbox" name="niveaux[]" value="{{ $n }}"
+                                           @checked(in_array($n, (array) old('niveaux', [])))>
+                                    Niveau {{ $n }}
+                                </label>
+                            @endforeach
+                        </div>
+                        <div>
+                            <strong>Filières</strong>
+                            @foreach($filieres as $f)
+                                <label class="case">
+                                    <input type="checkbox" name="filieres[]" value="{{ $f }}"
+                                           @checked(in_array($f, (array) old('filieres', [])))>
+                                    {{ $f }}
+                                </label>
+                            @endforeach
+                        </div>
                     </div>
-                    <div>
-                        <strong>Filières</strong>
-                        @foreach($filieres as $f)
-                            <label class="case">
-                                <input type="checkbox" name="filieres[]" value="{{ $f }}"
-                                       @checked(in_array($f, (array) old('filieres', [])))>
-                                {{ $f }}
-                            </label>
-                        @endforeach
-                    </div>
-                </div>
+                @endif
 
                 <div style="margin-top:10px">
-                    <strong>Classes</strong>
+                    <strong>Classes{{ auth()->user()->estEnseignant() ? ' (obligatoire — au moins une)' : '' }}</strong>
                     <select name="classes[]" multiple size="8">
                         @foreach($classes as $classe)
                             <option value="{{ $classe->nom }}"
@@ -93,35 +99,66 @@
         </div>
 
         <div class="carte">
-            <h2 style="margin-top:0">Mode de diffusion (annexe 2)</h2>
+            <h2 style="margin-top:0">Mode de diffusion</h2>
             @error('action')<div class="message erreur">{{ $message }}</div>@enderror
 
-            <label class="case">
-                <input type="radio" name="action" value="soumise" @checked(old('action', 'soumise') === 'soumise')>
-                <strong>Soumettre à validation</strong> — un administrateur validera ou rejettera (UC08 / UC09).
-            </label>
+            @if(auth()->user()->estPresident())
+                {{-- Etape 5 : le president passe toujours par la validation --}}
+                <p class="encart" style="background:#eef4ff;border-left:4px solid #2f5496;padding:10px 14px;border-radius:6px;margin:0 0 12px">
+                    Votre communiqué sera <strong>soumis à la validation</strong> d'un administrateur.
+                    Vous recevrez une notification à chaque changement de statut :
+                    <strong>en attente</strong> → <strong>validé</strong> (publié) ou <strong>rejeté</strong>
+                    (avec le motif).
+                </p>
+                <input type="hidden" name="action" value="soumise">
+                <div>
+                    <button class="bouton" type="submit">Soumettre le communiqué</button>
+                    <a class="bouton bouton-secondaire" href="{{ url('mes-annonces') }}">Annuler</a>
+                </div>
+            @elseif(auth()->user()->peutPublierDirectement())
+                {{-- Etape 6 : l'administrateur publie directement --}}
+                <label class="case">
+                    <input type="radio" name="action" value="publiee" @checked(old('action', 'publiee') === 'publiee')>
+                    <strong>Publier directement</strong> — visible immédiatement par les destinataires.
+                </label>
 
-            <label class="case">
-                <input type="radio" name="action" value="publiee" @checked(old('action') === 'publiee')>
-                <strong>Publier directement</strong> — réservé aux catégories « changement de salle »,
-                « absence d'enseignant » et « rappel », pour les administrateurs (UC10).
-            </label>
+                <label class="case">
+                    <input type="radio" name="action" value="soumise" @checked(old('action') === 'soumise')>
+                    <strong>Soumettre à validation</strong> — si vous préférez qu'un autre
+                    administrateur relise avant publication.
+                </label>
 
-            <label class="case">
-                <input type="radio" name="action" value="brouillon" @checked(old('action') === 'brouillon')>
-                <strong>Enregistrer comme brouillon</strong> — reprise plus tard.
-            </label>
+                <label class="case">
+                    <input type="radio" name="action" value="brouillon" @checked(old('action') === 'brouillon')>
+                    <strong>Enregistrer comme brouillon</strong> — reprise plus tard.
+                </label>
 
-            <div style="margin-top:14px">
-                <button class="bouton" type="submit">Enregistrer l'annonce</button>
-                <a class="bouton bouton-secondaire" href="{{ url('mes-annonces') }}">Annuler</a>
-            </div>
+                <div style="margin-top:14px">
+                    <button class="bouton" type="submit">Enregistrer l'annonce</button>
+                    <a class="bouton bouton-secondaire" href="{{ url('mes-annonces') }}">Annuler</a>
+                </div>
+            @else
+                {{-- Etape 7 : l'enseignant soumet a validation --}}
+                <label class="case">
+                    <input type="radio" name="action" value="soumise" @checked(old('action', 'soumise') === 'soumise')>
+                    <strong>Soumettre à validation</strong> — un administrateur validera ou rejettera (UC08 / UC09).
+                </label>
+
+                <label class="case">
+                    <input type="radio" name="action" value="brouillon" @checked(old('action') === 'brouillon')>
+                    <strong>Enregistrer comme brouillon</strong> — reprise plus tard.
+                </label>
+
+                <div style="margin-top:14px">
+                    <button class="bouton" type="submit">Enregistrer l'annonce</button>
+                    <a class="bouton bouton-secondaire" href="{{ url('mes-annonces') }}">Annuler</a>
+                </div>
+            @endif
         </div>
     </form>
 
     <div class="note">
-        <strong>Rappel :</strong> un communiqué officiel, une question de discipline, les frais et le calendrier
-        des examens <em>doivent</em> passer par la validation. Les changements de salle, les absences
-        d'enseignant et les rappels peuvent être publiés directement.
+        <strong>Rappel :</strong> les communiqués du président et des enseignants passent toujours
+        par la validation ; l'administrateur publie directement s'il le souhaite.
     </div>
 @endsection
