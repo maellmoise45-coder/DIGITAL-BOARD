@@ -12,6 +12,59 @@
     @endauth
     <p class="sous-titre">UC03 — Consultation · UC04 — Recherche et filtrage</p>
 
+    @if(!empty($etudiant))
+        {{-- ============================================
+             Dashboard etudiant : recherche par mot-cle
+             (petite loupe) + annonces regroupees par
+             categorie. Une categorie sans info n'apparait
+             pas (groupBy ne creerait pas le groupe).
+             ============================================ --}}
+        <div class="carte">
+            <form method="GET" action="{{ url('/') }}" class="recherche-loupe">
+                <label for="recherche" class="loupe" aria-label="Rechercher">🔍</label>
+                <input type="search" id="recherche" name="recherche"
+                       value="{{ $filtres['recherche'] ?? '' }}"
+                       placeholder="Rechercher un mot-clé…">
+                <button class="bouton" type="submit">Rechercher</button>
+                @if(($filtres['recherche'] ?? '') !== '')
+                    <a class="bouton bouton-secondaire" href="{{ url('/') }}">✕</a>
+                @endif
+            </form>
+        </div>
+
+        @forelse($groupes as $categorie => $liste)
+            @php($nonLus = $liste->reject(fn ($a) => $lus->has($a->id))->count())
+            <details class="carte" open>
+                <summary>
+                    {{ \App\Support\Categorie::libelle($categorie) }}
+                    <span class="petit">— {{ $liste->count() }} communiqué(s)</span>
+                    @if($nonLus)<span class="compteur" title="non lus">{{ $nonLus }}</span>@endif
+                </summary>
+                @foreach($liste as $a)
+                    <div class="ligne-categorie">
+                        <div>
+                            <a href="{{ url('annonce/' . $a->id) }}">{{ \Illuminate\Support\Str::limit($a->titre, 110) }}</a>
+                            <span class="petit">{{ $a->publiee_le?->format('d/m/Y H:i') }}</span>
+                            @unless($lus->has($a->id))<strong class="petit">non lu</strong>@endunless
+                            <br>
+                            <span class="petit">{{ \Illuminate\Support\Str::limit(strip_tags($a->contenu), 150) }}</span>
+                        </div>
+                    </div>
+                @endforeach
+            </details>
+        @empty
+            <div class="carte">
+                <p>
+                    @if(($filtres['recherche'] ?? '') !== '')
+                        Aucun communiqué ne correspond à « {{ $filtres['recherche'] }} ».
+                    @else
+                        Aucun communiqué ne correspond à votre profil pour le moment.
+                    @endif
+                </p>
+            </div>
+        @endforelse
+
+    @else
     <div class="carte">
         <form method="GET" action="{{ url('/') }}">
             <div class="ligne">
@@ -97,4 +150,5 @@
     <div class="pagination">
         {{ $annonces->links() }}
     </div>
+    @endif {{-- fin branche non-etudiant --}}
 @endsection

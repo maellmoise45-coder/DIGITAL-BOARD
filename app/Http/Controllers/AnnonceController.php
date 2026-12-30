@@ -23,10 +23,17 @@ class AnnonceController
     /** UC03 + UC04 : liste des annonces publiees, filtrees et ciblees. */
     public function index(Request $request)
     {
+        $utilisateur = $request->user();
+
+        /* Etape « dashboard etudiant » : il ne recoit que ce qui le concerne
+           (niveau/classe deja filtres par visiblesPour) — donc plus besoin
+           de rechercher par niveau ni par classe : mot-cle seul. */
+        $estEtudiant = $utilisateur !== null && $utilisateur->estEtudiant();
+
         $requete = Annonce::query()
             ->where('statut', 'publiee')
             ->nonArchivees()
-            ->visiblesPour($request->user())
+            ->visiblesPour($utilisateur)
             ->with(['auteur', 'ciblages', 'pieces'])
             ->orderByDesc('publiee_le');
 
@@ -38,20 +45,34 @@ class AnnonceController
             });
         }
 
-        if ($request->filled('categorie')) {
+        if (! $estEtudiant && $request->filled('categorie')) {
             $requete->where('categorie', $request->input('categorie'));
         }
 
-        if ($request->filled('niveau')) {
+        if (! $estEtudiant && $request->filled('niveau')) {
             $requete->whereHas('ciblages', function ($q) use ($request) {
                 $q->where('type', 'niveau')->where('valeur', $request->input('niveau'));
             });
         }
 
-        if ($request->filled('classe')) {
+        if (! $estEtudiant && $request->filled('classe')) {
             $requete->whereHas('ciblages', function ($q) use ($request) {
                 $q->where('type', 'classe')->where('valeur', $request->input('classe'));
             });
+        }
+
+        /* --- Dashboard etudiant : regroupement par categorie --- */
+        if ($estEtudiant) {
+            $annonces = $requete->get();
+
+            return view('annonces.index', [
+                'groupes' => $annonces->groupBy('categorie'),   // categorie vide = non presente
+                'lus' => DB::table('annonces_lues')
+                    ->where('user_id', $utilisateur->id)
+                    ->pluck('annonce_id')->flip(),
+                'filtres' => $request->only(['recherche']),
+                'etudiant' => true,
+            ]);
         }
 
         $annonces = $requete->paginate(10)->withQueryString();

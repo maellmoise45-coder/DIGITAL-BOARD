@@ -92,6 +92,13 @@
         padding: 7px 12px; margin: 0 0 12px; font-size: 16px; color: #10233f;
     }
     .bienvenue .badge { margin-left: 6px; background: var(--bleu-fonce); }
+    /* Recherche par mot-cle du dashboard etudiant (petite loupe) */
+    .recherche-loupe { display: flex; align-items: center; gap: 8px; }
+    .recherche-loupe .loupe { margin: 0; font-size: 17px; }
+    .recherche-loupe input[type=search] { flex: 1; margin: 0; }
+    .ligne-categorie { padding: 6px 0; border-bottom: 1px dashed #eceff3; }
+    .ligne-categorie:last-child { border-bottom: none; }
+    .ligne-categorie .petit { display: inline-block; margin-left: 8px; }
     /* Cartes repliables de la page « Communiqués » (style v4) */
     summary { cursor: pointer; font-weight: bold; }
     details.carte summary { color: var(--bleu-fonce); font-size: 16px; }
@@ -124,7 +131,7 @@
     .alerte { background: var(--jaune); border: 1px solid #b8a000; color: #5c5000; }
     ul.erreurs { margin: 0; padding-left: 18px; }
     label { display: block; font-weight: bold; margin: 12px 0 4px; font-size: 15px; }
-    input[type=text], input[type=password], input[type=date], input[type=email],
+    input[type=text], input[type=search], input[type=password], input[type=date], input[type=email],
     input[type=file], select, textarea {
         width: 100%; padding: 7px 9px; border: 1px solid #c9cdd3;
         border-radius: 3px; font-family: inherit; font-size: 15px; background: #fff;
