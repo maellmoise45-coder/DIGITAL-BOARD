@@ -13,7 +13,7 @@
             exporté) ou <strong>.csv</strong> (séparateur virgule, point-virgule ou
             tabulation). Le fichier doit contenir exactement les colonnes suivantes :
         </p>
-        <table>
+        <div class="scroll-x"><table>
             <thead><tr><th>Colonne</th><th>Exemple</th></tr></thead>
             <tbody>
                 <tr><td><code>matricule</code></td><td>IAI25001</td></tr>
@@ -25,7 +25,7 @@
                 <tr><td><code>filiere</code></td><td>Informatique</td></tr>
                 <tr><td><code>role</code> <span class="etiquette">optionnelle</span></td><td>etudiant</td></tr>
             </tbody>
-        </table>
+        </table></div>
         <p class="petit">
             Une colonne manquante entraîne le refus du fichier ; les doublons de matricule
             sont signalés et ignorés.

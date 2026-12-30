@@ -37,7 +37,7 @@
     @if($annonces->isEmpty())
         <div class="carte"><p>Vous n'avez pas encore rédigé d'annonce.</p></div>
     @else
-        <table>
+        <div class="scroll-x"><table>
             <thead>
                 <tr>
                     <th>Titre</th>
@@ -95,6 +95,6 @@
                     </tr>
                 @endforeach
             </tbody>
-        </table>
+        </table></div>
     @endif
 @endsection

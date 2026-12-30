@@ -25,6 +25,12 @@ class AnnonceController
     {
         $utilisateur = $request->user();
 
+        /* Visiteur sans compte : on explique le fonctionnement au lieu
+           d'afficher les annonces — tout le monde n'y a pas acces. */
+        if ($utilisateur === null) {
+            return view('accueil_visiteur');
+        }
+
         /* Etape « dashboard etudiant » : il ne recoit que ce qui le concerne
            (niveau/classe deja filtres par visiblesPour) — donc plus besoin
            de rechercher par niveau ni par classe : mot-cle seul. */
@@ -91,6 +97,11 @@ class AnnonceController
      */
     public function nouvelles(Request $request)
     {
+        /* Visiteur sans compte : aucune information ne fuit. */
+        if ($request->user() === null) {
+            return response()->json(['id' => null, 'titre' => null, 'nombre' => 0]);
+        }
+
         $base = Annonce::query()
             ->where('statut', 'publiee')
             ->nonArchivees()
@@ -111,6 +122,10 @@ class AnnonceController
     /** UC03 : detail d'une annonce + pieces jointes. */
     public function show(Request $request, int $id)
     {
+        if ($request->user() === null) {
+            return redirect('/connexion');
+        }
+
         $annonce = Annonce::with(['auteur', 'valideur', 'ciblages', 'pieces'])->findOrFail($id);
 
         if (! $this->estVisible($request, $annonce)) {
@@ -126,6 +141,10 @@ class AnnonceController
     /** UC05 : telechargement d'une piece jointe. */
     public function telecharger(Request $request, int $id)
     {
+        if ($request->user() === null) {
+            return redirect('/connexion');
+        }
+
         $piece = PieceJointe::with('annonce')->findOrFail($id);
 
         if (! $this->estVisible($request, $piece->annonce)) {
@@ -145,6 +164,10 @@ class AnnonceController
      */
     public function voir(Request $request, int $id)
     {
+        if ($request->user() === null) {
+            return redirect('/connexion');
+        }
+
         $piece = PieceJointe::with('annonce')->findOrFail($id);
 
         if (! $this->estVisible($request, $piece->annonce)) {
@@ -332,6 +355,12 @@ class AnnonceController
      */
     public function archives(Request $request)
     {
+        /* Visiteur sans compte : les archives contiennent des informations
+           reservees aux membres connectes. */
+        if ($request->user() === null) {
+            return redirect('/');
+        }
+
         $requete = Annonce::query()
             ->where('statut', 'publiee')
             ->archivees()

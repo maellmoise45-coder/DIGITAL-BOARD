@@ -20,7 +20,7 @@
             il ouvre <strong>« Activer mon compte »</strong>, saisit son matricule et son adresse
             e-mail, puis le code reçu dans sa boîte mail (UC01).
         </p>
-        <table>
+        <div class="scroll-x"><table>
             <thead>
                 <tr><th>Matricule</th><th>Nom</th><th>E-mail</th><th>Rôle</th></tr>
             </thead>
@@ -34,7 +34,7 @@
                     </tr>
                 @endforeach
             </tbody>
-        </table>
+        </table></div>
         <p class="petit">
             L'adresse e-mail doit être correcte : c'est elle qui recevra le code d'activation.
             Une adresse manquante ou fausse se corrige dans « Comptes ».

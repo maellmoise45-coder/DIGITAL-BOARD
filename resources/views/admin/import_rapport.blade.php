@@ -10,7 +10,7 @@
     @if(count($valides) > 0)
         <div class="carte">
             <h2 style="margin-top:0">Lignes valides ({{ count($valides) }})</h2>
-            <table>
+            <div class="scroll-x"><table>
                 <thead>
                     <tr><th>#</th><th>Matricule</th><th>Nom</th><th>Prénom</th><th>E-mail</th><th>Rôle</th><th>Niveau</th><th>Classe</th><th>Filière</th></tr>
                 </thead>
@@ -29,14 +29,14 @@
                         </tr>
                     @endforeach
                 </tbody>
-            </table>
+            </table></div>
         </div>
     @endif
 
     @if(count($erreurs) > 0)
         <div class="carte">
             <h2 style="margin-top:0">Lignes erronées ({{ count($erreurs) }})</h2>
-            <table>
+            <div class="scroll-x"><table>
                 <thead><tr><th>Ligne</th><th>Matricule</th><th>Problème</th></tr></thead>
                 <tbody>
                     @foreach($erreurs as $erreur)
@@ -47,7 +47,7 @@
                         </tr>
                     @endforeach
                 </tbody>
-            </table>
+            </table></div>
             <p class="petit">Ces lignes seront ignorées lors de l'import.</p>
         </div>
     @endif

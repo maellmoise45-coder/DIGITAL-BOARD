@@ -31,7 +31,7 @@
         </form>
     </div>
 
-    <table>
+    <div class="scroll-x"><table>
         <thead>
             <tr>
                 <th>Matricule</th><th>Nom</th><th>E-mail</th><th>Code envoyé</th>
@@ -98,7 +98,7 @@
                 </tr>
             @endforeach
         </tbody>
-    </table>
+    </table></div>
 
     <div class="pagination">
         {{ $utilisateurs->links() }}

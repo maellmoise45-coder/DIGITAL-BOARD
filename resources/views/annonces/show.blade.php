@@ -36,7 +36,7 @@
 
         @if($annonce->pieces->count())
             <h2>Pièces jointes (UC05, UC15)</h2>
-            <table>
+            <div class="scroll-x"><table>
                 <thead>
                     <tr><th>Fichier</th><th>Taille</th><th>Type</th><th></th></tr>
                 </thead>
@@ -71,7 +71,7 @@
                         @endif
                     @endforeach
                 </tbody>
-            </table>
+            </table></div>
             <p class="petit" style="margin-top:8px">
                 Cliquez sur <strong>Ouvrir</strong> pour consulter le document à l'écran
                 (comme dans une messagerie) : PDF, Word, Excel, PowerPoint et photos.

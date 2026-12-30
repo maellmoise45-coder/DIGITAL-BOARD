@@ -120,10 +120,11 @@
     h3 { color: var(--bleu-fonce); font-size: 17px; margin: 16px 0 6px; }
     .sous-titre { color: #555; margin-top: 0; font-size: 15px; }
     .carte {
-        background: #fff; border: 1px solid #e4e7eb;
+        background: #fff; border: 1px solid var(--gris);
         border-top: 1px solid var(--bleu-fonce);
         border-radius: 6px;
         padding: 12px 14px; margin-bottom: 12px;
+        overflow-wrap: break-word;
     }
     .message { padding: 10px 14px; border-radius: 3px; margin-bottom: 14px; font-size: 15px; }
     .succes { background: #e8f5e9; border: 1px solid var(--vert); color: #1b5e20; }
@@ -133,7 +134,7 @@
     label { display: block; font-weight: bold; margin: 12px 0 4px; font-size: 15px; }
     input[type=text], input[type=search], input[type=password], input[type=date], input[type=email],
     input[type=file], select, textarea {
-        width: 100%; padding: 7px 9px; border: 1px solid #c9cdd3;
+        width: 100%; max-width: 100%; padding: 8px 10px; border: 1px solid #999;
         border-radius: 3px; font-family: inherit; font-size: 15px; background: #fff;
     }
     textarea { min-height: 130px; resize: vertical; }
@@ -149,9 +150,12 @@
     .bouton-vert { background: var(--vert); }
     .bouton-petit { padding: 4px 10px; font-size: 13px; }
     table { width: 100%; border-collapse: collapse; background: #fff; font-size: 15px; }
-    th, td { border: 1px solid #e4e7eb; border-width: 0 0 1px; padding: 5px 8px; text-align: left; vertical-align: top; }
-    th { background: var(--bleu-clair); color: #10233f; border-bottom-width: 2px; }
+    th, td { border: 1px solid var(--gris); border-width: 0 0 1px; padding: 7px 9px; text-align: left; vertical-align: top; }
+    th { background: var(--bleu-clair); color: #10233f; }
     tr:nth-child(even) td { background: #fafbfc; }
+    /* Tableaux larges : defilement horizontal au lieu de debordement */
+    .scroll-x { overflow-x: auto; max-width: 100%; margin-bottom: 12px; }
+    .scroll-x table { margin-bottom: 0; }
     .etiquette {
         display: inline-block; padding: 2px 9px; border-radius: 10px;
         font-size: 13px; background: var(--gris); color: #333;
@@ -166,7 +170,7 @@
     .ligne > * { flex: 1 1 260px; }
     .case { display: flex; align-items: center; gap: 6px; font-weight: normal; margin: 4px 0; }
     .case input { width: auto; }
-    fieldset { border: 1px solid #e4e7eb; border-radius: 3px; padding: 8px 12px; margin-top: 12px; }
+    fieldset { border: 1px solid var(--gris); border-radius: 3px; padding: 10px 14px; margin-top: 12px; }
     /* Ciblage : classes regroupees par niveau (style v4) */
     .groupe-niveau { margin-bottom: 6px; }
     .classes { padding-left: 20px; display: flex; flex-wrap: wrap; gap: 2px 16px; }
@@ -184,12 +188,31 @@
     .note { background: var(--jaune); border: 1px solid #d9d97a; padding: 8px 12px; font-size: 14px; }
     .petit { font-size: 13px; color: #666; }
     code { background: #eee; padding: 1px 5px; border-radius: 2px; }
+
+    /* ---------- Aucun debordement (ergonomie) ---------- */
+    main { overflow-wrap: break-word; }
+    img, video, iframe { max-width: 100%; height: auto; }
+    pre { overflow-x: auto; max-width: 100%; }
+    header.entete .droite { flex-wrap: wrap; min-width: 0; }
+    header.entete .logo { min-width: 0; flex-wrap: wrap; }
+    .ligne > *, .grille > * { min-width: 0; }
+    .menu-deroulant .panneau { max-width: calc(100vw - 40px); }
+    details summary { overflow-wrap: break-word; }
+
+    /* Petits ecrans : le titre long du logo se replie */
+    @media (max-width: 640px) {
+        header.entete .tagline { display: none; }
+        header.entete { padding: 10px 12px; gap: 10px; }
+        h1 { font-size: 23px; }
+        main { margin-top: 14px; padding: 0 12px; }
+        .bienvenue { font-size: 15px; }
+    }
 </style>
 </head>
 <body>
 
 <header class="entete">
-    <span class="logo"><img src="{{ url('logo.png') }}" alt="Logo DIGITAL-BOARD" class="logo-img"> DIGITAL-BOARD <span style="font-weight:normal;font-size:15px;opacity:.9">— Babillard de l'IAI Yaoundé</span></span>
+    <span class="logo"><img src="{{ url('logo.png') }}" alt="Logo DIGITAL-BOARD" class="logo-img"> DIGITAL-BOARD <span class="tagline" style="font-weight:normal;font-size:15px;opacity:.9">— Babillard de l'IAI Yaoundé</span></span>
     @auth
         @php
             $nonLues = auth()->user()->communiquesNonLues();
@@ -229,7 +252,6 @@
     @else
         <nav>
             <a href="{{ url('/') }}">Accueil</a>
-            <a href="{{ url('archives') }}">📦 Archives</a>
             <a href="{{ url('installation') }}">📱 Installer l'app</a>
         </nav>
     @endauth

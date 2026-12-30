@@ -45,7 +45,7 @@
             @endif
         </div>
 
-        <table>
+        <div class="scroll-x"><table>
             <thead>
                 <tr>
                     <th style="width:34px"></th>
@@ -85,6 +85,6 @@
                     </tr>
                 @endforeach
             </tbody>
-        </table>
+        </table></div>
     @endif
 @endsection
