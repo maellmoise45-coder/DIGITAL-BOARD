@@ -84,7 +84,7 @@
                 <form method="POST" action="{{ url('annonces') . '/' . ($annonce->id) . '/soumettre' }}">
                     @csrf
                     <button class="bouton bouton-vert" type="submit">Soumettre à validation (UC08)</button>
-                    <span class="petit">Le représentant décidera de la publication.</span>
+                    <span class="petit">Un administrateur décidera de la publication.</span>
                 </form>
             </div>
         @endif

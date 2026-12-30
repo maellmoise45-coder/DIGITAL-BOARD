@@ -200,23 +200,6 @@ class AnnonceController
             return back()->withInput()->withErrors(['cible' => 'Choisissez au moins une cible (école, personnel, niveau, filière ou classe).']);
         }
 
-        /* --- Regles du responsable de niveau : il publie pour son niveau --- */
-        if ($utilisateur->role === 'resp_niveau') {
-            $sonNiveau = $utilisateur->niveauEffetif();
-            if ($sonNiveau === null) {
-                return back()->withInput()->withErrors(['cible' => 'Votre compte n\'a pas de niveau de responsabilité renseigné.']);
-            }
-            foreach ($cibles as $c) {
-                $ok = ($c['type'] === 'niveau' && (int) $c['valeur'] === $sonNiveau)
-                    || ($c['type'] === 'classe' && $this->classeAppartientAuNiveau($c['valeur'], $sonNiveau));
-                if (! $ok) {
-                    return back()->withInput()->withErrors([
-                        'cible' => 'En tant que responsable de niveau, vous ne pouvez cibler que le niveau ' . $sonNiveau . ' et ses classes.',
-                    ]);
-                }
-            }
-        }
-
         /* --- Regles de validation (annexe 2 + UC10) --- */
         $categorie = $donnees['categorie'];
         if ($donnees['action'] === 'publiee') {
@@ -278,7 +261,7 @@ class AnnonceController
 
         $message = match ($statut) {
             'publiee' => 'Annonce publiée immédiatement (publication directe).',
-            'soumise' => 'Annonce soumise au représentant pour validation.',
+            'soumise' => 'Annonce soumise aux administrateurs pour validation.',
             default => 'Brouillon enregistré.',
         };
 
@@ -357,7 +340,7 @@ class AnnonceController
         $utilisateur = $request->user();
 
         return $utilisateur !== null
-            && ($utilisateur->estAdmin() || $utilisateur->id === $annonce->auteur_id);
+            && ($utilisateur->peutValider() || $utilisateur->id === $annonce->auteur_id);
     }
 
     /* ------------------------------------------------------------------ */
@@ -409,10 +392,5 @@ class AnnonceController
         }
 
         return false;
-    }
-
-    private function classeAppartientAuNiveau(string $nomClasse, int $niveau): bool
-    {
-        return Classe::where('nom', $nomClasse)->where('niveau', $niveau)->exists();
     }
 }

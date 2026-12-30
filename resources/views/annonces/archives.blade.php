@@ -54,7 +54,7 @@
             <p style="margin:8px 0 0">
                 <a href="{{ url('annonce/') . '/' . ($annonce->id) }}">Lire la suite →</a>
                 @auth
-                    @if(auth()->user()->estAdmin() || auth()->user()->id === $annonce->auteur_id)
+                    @if(auth()->user()->peutValider() || auth()->user()->id === $annonce->auteur_id)
                         <form method="POST" action="{{ url('annonces') . '/' . ($annonce->id) . '/desarchiver' }}"
                               style="display:inline;margin-left:10px">
                             @csrf

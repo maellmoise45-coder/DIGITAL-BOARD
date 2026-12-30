@@ -3,12 +3,12 @@
 namespace App\Http\Controllers;
 
 use App\Models\Annonce;
-use App\Models\User;
 use App\Support\EnvoiPush;
 use Illuminate\Http\Request;
 
 /**
- * UC08 (soumettre), UC09 (valider ou rejeter), UC11 (designer un delegue).
+ * UC08 (soumettre) et UC09 (valider ou rejeter).
+ * Les droits de validation sont ceux des administrateurs.
  */
 class ValidationController
 {
@@ -18,7 +18,7 @@ class ValidationController
         $utilisateur = $request->user();
 
         if (! $utilisateur->peutValider() && ! $utilisateur->estAdmin()) {
-            abort(403, 'Seul le représentant résident (ou son délégué) peut valider.');
+            abort(403, 'Seuls les administrateurs peuvent valider.');
         }
 
         $annonces = Annonce::whereIn('statut', ['soumise', 'rejettee'])
@@ -26,11 +26,8 @@ class ValidationController
             ->orderByDesc('soumise_le')
             ->get();
 
-        $delegue = User::where('delegation_active', true)->where('delegue_de', $utilisateur->id)->first();
-
         return view('validation.index', [
             'annonces' => $annonces,
-            'delegue' => $delegue,
             'peutValider' => $utilisateur->peutValider(),
         ]);
     }
@@ -115,74 +112,7 @@ class ValidationController
             'motif_rejet' => null,
         ]);
 
-        return back()->with('succes', 'Annonce soumise au représentant pour validation.');
-    }
-
-    /** UC11 : formulaire de delegation. */
-    public function delegationFormulaire(Request $request)
-    {
-        $utilisateur = $request->user();
-
-        if ($utilisateur->role !== 'representant') {
-            abort(403, 'Seul le représentant résident peut désigner un délégué.');
-        }
-
-        $candidats = User::whereIn('role', ['daa', 'resp_niveau', 'president', 'delegue', 'admin'])
-            ->where('actif', true)
-            ->orderBy('nom')
-            ->get();
-
-        $delegueActuel = User::where('delegation_active', true)
-            ->where('delegue_de', $utilisateur->id)
-            ->first();
-
-        return view('validation.delegation', [
-            'candidats' => $candidats,
-            'delegueActuel' => $delegueActuel,
-        ]);
-    }
-
-    /** UC11 : activer ou retirer la delegation. */
-    public function deleguer(Request $request)
-    {
-        $utilisateur = $request->user();
-
-        if ($utilisateur->role !== 'representant') {
-            abort(403, 'Seul le représentant résident peut désigner un délégué.');
-        }
-
-        $action = $request->input('action');
-
-        if ($action === 'retirer') {
-            User::where('delegue_de', $utilisateur->id)->update([
-                'delegation_active' => false,
-                'delegue_de' => null,
-            ]);
-
-            return back()->with('succes', 'Délégation retirée.');
-        }
-
-        $donnees = $request->validate([
-            'delegue_id' => ['required', 'integer', 'exists:users,id'],
-        ]);
-
-        $cible = User::findOrFail($donnees['delegue_id']);
-
-        if (! in_array($cible->role, ['daa', 'resp_niveau', 'president', 'delegue', 'admin'], true)) {
-            return back()->withErrors(['delegue_id' => 'Ce rôle ne peut pas être délégué.']);
-        }
-
-        User::where('delegue_de', $utilisateur->id)->update([
-            'delegation_active' => false,
-            'delegue_de' => null,
-        ]);
-
-        $cible->update([
-            'delegation_active' => true,
-            'delegue_de' => $utilisateur->id,
-        ]);
-
-        return back()->with('succes', $cible->nomComplet() . ' peut désormais valider en votre absence.');
+        return back()->with('succes', 'Annonce soumise aux administrateurs pour validation.');
     }
 
     private function autoriserValidation(Request $request): void
@@ -190,7 +120,7 @@ class ValidationController
         $utilisateur = $request->user();
 
         if (! $utilisateur->peutValider() && ! $utilisateur->estAdmin()) {
-            abort(403, 'Seul le représentant résident (ou son délégué) peut valider.');
+            abort(403, 'Seuls les administrateurs peuvent valider.');
         }
     }
 }

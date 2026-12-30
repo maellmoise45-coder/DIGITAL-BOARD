@@ -6,17 +6,9 @@
     <h1>Annonces à valider</h1>
     <p class="sous-titre">UC09 — Valider ou rejeter · l'annonce validée devient visible pour sa cible.</p>
 
-    @if($delegue)
-        <div class="alerte message">
-            Vous avez délégué vos droits de validation à <strong>{{ $delegue->nomComplet() }}</strong>
-            ({{ $delegue->libelleRole() }}).
-            <a href="{{ url('delegation') }}">Modifier</a>
-        </div>
-    @endif
-
     @if(! $peutValider && ! auth()->user()->estAdmin())
         <div class="message alerte">
-            Vous consultez la file en lecture seule : seul le représentant résident (ou son délégué) décide.
+            Vous consultez la file en lecture seule : seuls les administrateurs décident.
         </div>
     @endif
 

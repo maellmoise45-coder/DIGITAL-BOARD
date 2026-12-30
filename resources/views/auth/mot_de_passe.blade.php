@@ -4,7 +4,7 @@
 
 @section('contenu')
     <h1>Choisir un mot de passe</h1>
-    <p class="sous-titre">UC01 — Dernière étape de l'activation.</p>
+    <p class="sous-titre">UC01 — Étape 3 sur 3 : choisissez votre mot de passe.</p>
 
     <div class="carte" style="max-width:560px">
         <form method="POST" action="{{ url('activation/finaliser') }}">

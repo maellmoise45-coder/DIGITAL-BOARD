@@ -21,12 +21,13 @@ class UtilisateurSeeder extends Seeder
         $mdp = Hash::make('password123');
 
         $staff = [
-            ['ADMIN01', 'MBALA', 'Administrateur', 'admin@iaicameroun.com', 'admin', null, null, '1985-04-12'],
-            ['REP01', 'NTSOBO', 'Représentant', 'representant@iaicameroun.com', 'representant', null, null, '1980-09-03'],
-            ['DAA01', 'OWONA', 'DAA', 'daa@iaicameroun.com', 'daa', null, null, '1983-01-22'],
-            ['RESP02', 'KAMGA', 'Responsable niveau 2', 'resp.n2@iaicameroun.com', 'resp_niveau', null, 2, '1982-07-15'],
+            ['ADMIN01', 'MBALA', 'Super administrateur', 'admin@iaicameroun.com', 'super_admin', null, null, '1985-04-12'],
+            ['REP01', 'NTSOBO', 'Administrateur', 'representant@iaicameroun.com', 'administrateur', null, null, '1980-09-03'],
+            ['DAA01', 'OWONA', 'Administrateur', 'daa@iaicameroun.com', 'administrateur', null, null, '1983-01-22'],
+            ['RESP02', 'KAMGA', 'Administrateur niveau 2', 'resp.n2@iaicameroun.com', 'administrateur', null, 2, '1982-07-15'],
             ['ENS01', 'FOUDA', 'Enseignant', 'enseignant@iaicameroun.com', 'enseignant', null, null, '1979-11-30'],
             ['PRES01', 'NGUELE', 'Président étudiants', 'president@iaicameroun.com', 'president', null, null, '2002-06-18'],
+            ['DEL01', 'MBALA', 'Délégué', 'delegue@iaicameroun.com', 'administrateur', null, null, '1991-08-24'],
         ];
 
         foreach ($staff as [$matricule, $nom, $prenom, $email, $role, $classe, $niveau, $naissance]) {

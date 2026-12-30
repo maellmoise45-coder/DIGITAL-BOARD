@@ -131,16 +131,13 @@
             @if(auth()->user()->peutRediger())
                 <a href="{{ url('annonces/nouvelle') }}">Nouvelle annonce</a>
             @endif
-            @if(auth()->user()->peutValider() || auth()->user()->estAdmin())
+            @if(auth()->user()->peutValider())
                 <a href="{{ url('validation') }}">Validation</a>
             @endif
-            @if(auth()->user()->role === 'representant')
-                <a href="{{ url('delegation') }}">Délégation</a>
-            @endif
-            @if(in_array(auth()->user()->role, ['president', 'admin']))
+            @if(in_array(auth()->user()->role, ['president', 'super_admin']))
                 <a href="{{ url('messages') }}">Messages reçus</a>
             @endif
-            @if(auth()->user()->estAdmin())
+            @if(auth()->user()->gererComptes())
                 <a href="{{ url('admin/import') }}">Import Excel/CSV</a>
                 <a href="{{ url('admin/comptes') }}">Comptes</a>
             @endif

@@ -34,7 +34,7 @@
     <table>
         <thead>
             <tr>
-                <th>Matricule</th><th>Nom</th><th>E-mail</th><th>Naissance</th>
+                <th>Matricule</th><th>Nom</th><th>E-mail</th><th>Code envoyé</th>
                 <th>Classe</th><th>Rôle</th><th>État</th><th>Actions</th>
             </tr>
         </thead>
@@ -44,7 +44,15 @@
                     <td>{{ $utilisateur->matricule }}</td>
                     <td>{{ $utilisateur->nomComplet() }}</td>
                     <td>{{ $utilisateur->email }}</td>
-                    <td>{{ $utilisateur->date_naissance?->format('d/m/Y') ?? 'à compléter' }}</td>
+                    <td>
+                        @if($utilisateur->actif)
+                            <span class="etiquette et-publiee">compte activé</span>
+                        @elseif($utilisateur->code_activation && $utilisateur->code_expire_le && !$utilisateur->code_expire_le->isPast())
+                            <span class="etiquette et-soumise">valide jusqu'à {{ $utilisateur->code_expire_le->format('H:i') }}</span>
+                        @else
+                            <span class="etiquette">aucun code en cours</span>
+                        @endif
+                    </td>
                     <td>{{ $utilisateur->classe?->nom ?? '—' }}</td>
                     <td>
                         <form method="POST" action="{{ url('admin/comptes/') . '/' . ($utilisateur->id) }}" style="display:flex;gap:5px">
@@ -63,9 +71,6 @@
                             <span class="etiquette et-publiee">Actif</span>
                         @else
                             <span class="etiquette et-rejettee">Inactif</span>
-                        @endif
-                        @if($utilisateur->delegation_active)
-                            <div class="petit">Délégué</div>
                         @endif
                     </td>
                     <td class="petit">
@@ -100,8 +105,9 @@
     </div>
 
     <div class="note">
-        <strong>Rôles du système (8 acteurs) :</strong>
-        administrateur, représentant résident, délégué, DAA, responsable de niveau, enseignant,
-        président des étudiants, étudiant.
+        <strong>Rôles du système (5 rôles) :</strong>
+        super administrateur, président des étudiants, administrateur, enseignant, étudiant.
+        L'ancien représentant, ses délégués, le DAA et les responsables de niveau
+        sont réunis dans le rôle « administrateur ».
     </div>
 @endsection

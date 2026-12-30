@@ -51,8 +51,8 @@
     <div class="note">
         <strong>Ce qui se passe ensuite :</strong> le système affiche le rapport de contrôle
         (lignes valides / lignes erronées), puis vous confirmez. Les comptes sont créés
-        <em>inactifs</em> et un code d'activation est envoyé par e-mail (matricule + date de naissance
-        + code, voir UC01).
+        <em>inactifs</em>. Chaque étudiant s'activera ensuite avec son matricule, son adresse
+        e-mail et le code reçu dans sa boîte mail (voir UC01).
     </div>
 
     <div class="carte">

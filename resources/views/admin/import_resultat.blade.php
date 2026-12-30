@@ -14,15 +14,15 @@
     @endif
 
     <div class="carte">
-        <h2 style="margin-top:0">Comptes créés et codes d'activation</h2>
+        <h2 style="margin-top:0">Comptes créés</h2>
         <p>
-            Les codes ci-dessous ont été <strong> envoyés par e-mail </strong> aux étudiants.
-            En démonstration, ils sont affichés ici : chaque étudiant devra saisir son matricule,
-            sa date de naissance et ce code pour activer son compte (UC01).
+            Les comptes ci-dessous sont <strong>inactifs</strong>. Chaque étudiant s'activera seul :
+            il ouvre <strong>« Activer mon compte »</strong>, saisit son matricule et son adresse
+            e-mail, puis le code reçu dans sa boîte mail (UC01).
         </p>
         <table>
             <thead>
-                <tr><th>Matricule</th><th>Nom</th><th>E-mail</th><th>Code d'activation</th><th>Validité</th></tr>
+                <tr><th>Matricule</th><th>Nom</th><th>E-mail</th></tr>
             </thead>
             <tbody>
                 @foreach($crees as $compte)
@@ -30,15 +30,13 @@
                         <td>{{ $compte['matricule'] }}</td>
                         <td>{{ $compte['nom'] }}</td>
                         <td>{{ $compte['email'] }}</td>
-                        <td><strong>{{ $compte['code'] }}</strong></td>
-                        <td>7 jours</td>
                     </tr>
                 @endforeach
             </tbody>
         </table>
         <p class="petit">
-            Les dates de naissance ne figurant pas dans le fichier CSV, l'administrateur devra les renseigner
-            dans « Comptes » avant que les étudiants puissent s'activer (info à compléter selon l'école).
+            L'adresse e-mail doit être correcte : c'est elle qui recevra le code d'activation.
+            Une adresse manquante ou fausse se corrige dans « Comptes ».
         </p>
     </div>
 

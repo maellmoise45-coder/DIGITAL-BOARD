@@ -65,7 +65,7 @@
             </form>
             <p class="petit" style="margin-bottom:0">
                 Les comptes créés devront être activés par l'étudiant avec son matricule,
-                sa date de naissance et le code reçu par e-mail (UC01).
+                son adresse e-mail et le code reçu dans sa boîte mail (UC01).
             </p>
         @endif
     </div>

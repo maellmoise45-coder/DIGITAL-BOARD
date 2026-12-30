@@ -28,7 +28,10 @@ Route::get('/notifications/nouvelles', [AnnonceController::class, 'nouvelles']);
 
 /* UC01 : activation d'un compte. */
 Route::get('/activation', [AuthController::class, 'activationFormulaire'])->name('activation');
+Route::post('/activation/envoyer-code', [AuthController::class, 'activationEnvoyerCode']);
+Route::get('/activation/code', [AuthController::class, 'activationCode']);
 Route::post('/activation/verifier', [AuthController::class, 'activationVerifier']);
+Route::post('/activation/renvoyer', [AuthController::class, 'activationRenvoyer']);
 Route::get('/activation/mot-de-passe', [AuthController::class, 'activationMotDePasse']);
 Route::post('/activation/finaliser', [AuthController::class, 'activationFinaliser']);
 
@@ -39,7 +42,7 @@ Route::post('/deconnexion', [AuthController::class, 'deconnexion'])->middleware(
 
 Route::middleware('auth')->group(function () {
     /* UC07, UC14, UC15 : rediger, cibler, attacher. */
-    $auteurs = 'role:enseignant,daa,resp_niveau,president,representant,admin';
+    $auteurs = 'role:administrateur,enseignant,president,super_admin';
     Route::get('/annonces/nouvelle', [AnnonceController::class, 'create'])->middleware($auteurs);
     Route::post('/annonces', [AnnonceController::class, 'store'])->middleware($auteurs);
     Route::get('/mes-annonces', [AnnonceController::class, 'mes'])->name('mes-annonces');
@@ -52,19 +55,15 @@ Route::middleware('auth')->group(function () {
     Route::post('/annonces/{id}/soumettre', [ValidationController::class, 'soumettre'])->whereNumber('id');
 
     /* UC09 : valider ou rejeter. */
-    Route::get('/validation', [ValidationController::class, 'aValider'])->middleware('role:representant,daa,resp_niveau,president,admin');
-    Route::post('/validation/{id}/valider', [ValidationController::class, 'valider'])->whereNumber('id')->middleware('role:representant,daa,resp_niveau,president,admin');
-    Route::post('/validation/{id}/rejeter', [ValidationController::class, 'rejeter'])->whereNumber('id')->middleware('role:representant,daa,resp_niveau,president,admin');
-
-    /* UC11 : designer un delegue. */
-    Route::get('/delegation', [ValidationController::class, 'delegationFormulaire'])->middleware('role:representant');
-    Route::post('/delegation', [ValidationController::class, 'deleguer'])->middleware('role:representant');
+    Route::get('/validation', [ValidationController::class, 'aValider'])->middleware('role:administrateur,super_admin');
+    Route::post('/validation/{id}/valider', [ValidationController::class, 'valider'])->whereNumber('id')->middleware('role:administrateur,super_admin');
+    Route::post('/validation/{id}/rejeter', [ValidationController::class, 'rejeter'])->whereNumber('id')->middleware('role:administrateur,super_admin');
 
     /* UC06 : contacter le president. */
     Route::get('/contact', [ContactController::class, 'formulaire']);
     Route::post('/contact', [ContactController::class, 'envoyer']);
-    Route::get('/messages', [ContactController::class, 'boite'])->middleware('role:president,admin');
-    Route::post('/messages/{id}/lu', [ContactController::class, 'marquerLu'])->whereNumber('id')->middleware('role:president,admin');
+    Route::get('/messages', [ContactController::class, 'boite'])->middleware('role:president,super_admin');
+    Route::post('/messages/{id}/lu', [ContactController::class, 'marquerLu'])->whereNumber('id')->middleware('role:president,super_admin');
 
     /* Notifications push : abonnement du navigateur (fonction type messagerie). */
     Route::get('/notifications/etat', [AbonnementController::class, 'etat']);
@@ -72,9 +71,9 @@ Route::middleware('auth')->group(function () {
     Route::delete('/notifications/abonnement', [AbonnementController::class, 'supprimer']);
 
     /* UC12, UC13 : administration. */
-    Route::get('/admin/import', [AdminController::class, 'importFormulaire'])->middleware('role:admin');
-    Route::post('/admin/import', [AdminController::class, 'importer'])->middleware('role:admin');
-    Route::post('/admin/import/confirmer', [AdminController::class, 'importerConfirmer'])->middleware('role:admin');
-    Route::get('/admin/comptes', [AdminController::class, 'comptes'])->middleware('role:admin');
-    Route::post('/admin/comptes/{id}', [AdminController::class, 'majCompte'])->whereNumber('id')->middleware('role:admin');
+    Route::get('/admin/import', [AdminController::class, 'importFormulaire'])->middleware('role:super_admin');
+    Route::post('/admin/import', [AdminController::class, 'importer'])->middleware('role:super_admin');
+    Route::post('/admin/import/confirmer', [AdminController::class, 'importerConfirmer'])->middleware('role:super_admin');
+    Route::get('/admin/comptes', [AdminController::class, 'comptes'])->middleware('role:super_admin');
+    Route::post('/admin/comptes/{id}', [AdminController::class, 'majCompte'])->whereNumber('id')->middleware('role:super_admin');
 });

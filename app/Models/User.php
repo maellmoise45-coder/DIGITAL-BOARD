@@ -13,7 +13,7 @@ use Illuminate\Notifications\Notifiable;
  * Compte utilisateur du babillard.
  *
  * Un compte est cree inactif par l'administrateur (import CSV) puis active
- * avec : matricule + date de naissance + code recu par e-mail (UC01).
+ * avec : matricule + adresse e-mail + code recu par e-mail (UC01).
  */
 class User extends Authenticatable
 {
@@ -63,25 +63,23 @@ class User extends Authenticatable
         return $this->hasMany(Annonce::class, 'auteur_id');
     }
 
-    public function deleguePar(): BelongsTo
-    {
-        return $this->belongsTo(User::class, 'delegue_de');
-    }
 
-    /** Liste des roles du systeme (8 acteurs du rapport). */
+
+    /**
+     * Liste des roles du systeme : 5 roles.
+     * L'ancien representant, ses delegues, le DAA et les responsables
+     * de niveau sont reunis dans le role « administrateur ».
+     */
     public const ROLES = [
-        'admin' => 'Administrateur',
-        'representant' => 'Représentant résident',
-        'delegue' => 'Délégué du représentant',
-        'daa' => 'DAA',
-        'resp_niveau' => 'Responsable de niveau',
-        'enseignant' => 'Enseignant',
+        'super_admin' => 'Super administrateur',
         'president' => 'Président des étudiants',
+        'administrateur' => 'Administrateur',
+        'enseignant' => 'Enseignant',
         'etudiant' => 'Étudiant',
     ];
 
-    /** Roles autorisés a rediger une annonce (UC07). */
-    public const AUTEURS = ['enseignant', 'daa', 'resp_niveau', 'president', 'representant', 'admin'];
+    /** Roles autorisés a rediger une annonce (UC07) — pas les etudiants. */
+    public const AUTEURS = ['administrateur', 'enseignant', 'president', 'super_admin'];
 
     public function libelleRole(): string
     {
@@ -95,7 +93,7 @@ class User extends Authenticatable
 
     public function estAdmin(): bool
     {
-        return $this->role === 'admin';
+        return $this->role === 'super_admin';
     }
 
     /** UC07 : peut-il rediger une annonce ? */
@@ -104,20 +102,22 @@ class User extends Authenticatable
         return in_array($this->role, self::AUTEURS, true);
     }
 
-    /** UC09 : representant, ou personne deleguee par lui. */
+    /** UC09 : seuls les administrateurs et le super administrateur valident. */
     public function peutValider(): bool
     {
-        if ($this->role === 'representant') {
-            return true;
-        }
-
-        return $this->delegation_active && $this->delegue_de !== null && $this->estPersonnel();
+        return in_array($this->role, ['administrateur', 'super_admin'], true);
     }
 
-    /** UC10 : peut publier directement (DAA, responsable de niveau). */
+    /** UC10 : publication directe (administrateur, super administrateur). */
     public function peutPublierDirectement(): bool
     {
-        return in_array($this->role, ['daa', 'resp_niveau', 'representant', 'admin'], true);
+        return in_array($this->role, ['administrateur', 'super_admin'], true);
+    }
+
+    /** L'administrateur gere les comptes et l'import. */
+    public function gererComptes(): bool
+    {
+        return $this->role === 'super_admin';
     }
 
     /** Niveau de l'utilisateur : celui de sa classe ou celui de sa responsabilite. */

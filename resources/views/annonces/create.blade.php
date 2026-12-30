@@ -98,13 +98,13 @@
 
             <label class="case">
                 <input type="radio" name="action" value="soumise" @checked(old('action', 'soumise') === 'soumise')>
-                <strong>Soumettre à validation</strong> — le représentant validera ou rejettera (UC08 / UC09).
+                <strong>Soumettre à validation</strong> — un administrateur validera ou rejettera (UC08 / UC09).
             </label>
 
             <label class="case">
                 <input type="radio" name="action" value="publiee" @checked(old('action') === 'publiee')>
                 <strong>Publier directement</strong> — réservé aux catégories « changement de salle »,
-                « absence d'enseignant » et « rappel », pour la DAA et le responsable de niveau (UC10).
+                « absence d'enseignant » et « rappel », pour les administrateurs (UC10).
             </label>
 
             <label class="case">
