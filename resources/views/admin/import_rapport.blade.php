@@ -12,7 +12,7 @@
             <h2 style="margin-top:0">Lignes valides ({{ count($valides) }})</h2>
             <table>
                 <thead>
-                    <tr><th>#</th><th>Matricule</th><th>Nom</th><th>Prénom</th><th>E-mail</th><th>Niveau</th><th>Classe</th><th>Filière</th></tr>
+                    <tr><th>#</th><th>Matricule</th><th>Nom</th><th>Prénom</th><th>E-mail</th><th>Rôle</th><th>Niveau</th><th>Classe</th><th>Filière</th></tr>
                 </thead>
                 <tbody>
                     @foreach($valides as $i => $ligne)
@@ -22,9 +22,10 @@
                             <td>{{ $ligne['nom'] }}</td>
                             <td>{{ $ligne['prenom'] }}</td>
                             <td>{{ $ligne['email'] }}</td>
-                            <td>{{ $ligne['niveau'] }}</td>
-                            <td>{{ $ligne['classe'] }}</td>
-                            <td>{{ $ligne['filiere'] }}</td>
+                            <td><strong>{{ \App\Support\ImportEtudiants::ROLES_IMPORT[$ligne['role'] ?? 'etudiant'] ?? $ligne['role'] }}</strong></td>
+                            <td>{{ $ligne['niveau'] ?? '—' }}</td>
+                            <td>{{ $ligne['classe'] ?? '—' }}</td>
+                            <td>{{ $ligne['filiere'] ?? '—' }}</td>
                         </tr>
                     @endforeach
                 </tbody>

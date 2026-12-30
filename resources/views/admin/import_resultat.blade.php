@@ -16,13 +16,13 @@
     <div class="carte">
         <h2 style="margin-top:0">Comptes créés</h2>
         <p>
-            Les comptes ci-dessous sont <strong>inactifs</strong>. Chaque étudiant s'activera seul :
+            Les comptes ci-dessous sont <strong>inactifs</strong>. Chacun s'activera seul :
             il ouvre <strong>« Activer mon compte »</strong>, saisit son matricule et son adresse
             e-mail, puis le code reçu dans sa boîte mail (UC01).
         </p>
         <table>
             <thead>
-                <tr><th>Matricule</th><th>Nom</th><th>E-mail</th></tr>
+                <tr><th>Matricule</th><th>Nom</th><th>E-mail</th><th>Rôle</th></tr>
             </thead>
             <tbody>
                 @foreach($crees as $compte)
@@ -30,6 +30,7 @@
                         <td>{{ $compte['matricule'] }}</td>
                         <td>{{ $compte['nom'] }}</td>
                         <td>{{ $compte['email'] }}</td>
+                        <td><strong>{{ \App\Support\ImportEtudiants::ROLES_IMPORT[$compte['role'] ?? 'etudiant'] ?? $compte['role'] }}</strong></td>
                     </tr>
                 @endforeach
             </tbody>

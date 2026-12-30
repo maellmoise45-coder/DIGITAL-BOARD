@@ -19,6 +19,19 @@ class ImportEtudiants
     /** Colonnes exigees par le rapport (annexe 1). */
     public const COLONNES = ['matricule', 'nom', 'prenom', 'email', 'niveau', 'classe', 'filiere'];
 
+    /**
+     * Colonne optionnelle « role » du nouveau cahier des charges.
+     * Roles autorises a l'import (jamais super_admin) :
+     *   etudiant / president  -> lignes etudiantes (classe + niveau obligatoires)
+     *   enseignant / admin    -> lignes enseignants (sans classe)
+     */
+    public const ROLES_IMPORT = [
+        'etudiant' => 'Étudiant',
+        'president' => 'Président des étudiants',
+        'enseignant' => 'Enseignant',
+        'administrateur' => 'Administrateur',
+    ];
+
     /* ------------------------------------------------------------------ */
     /* Lecture + controle                                                   */
     /* ------------------------------------------------------------------ */
@@ -79,6 +92,14 @@ class ImportEtudiants
                 $rangee[$cle] = trim(str_replace('"', '', (string) ($valeurs[$i] ?? '')));
             }
 
+            // Colonne « role » optionnelle : vide -> etudiant.
+            $role = self::normaliserRole($rangee['role'] ?? '');
+            if ($role === null) {
+                $erreurs[] = ['ligne' => $numero, 'message' => 'Rôle « ' . $rangee['role'] . ' » non autorisé à l\'import. Valeurs possibles : étudiant, président, enseignant, administrateur.', 'matricule' => $rangee['matricule'] ?? ''];
+                continue;
+            }
+            $rangee['role'] = $role;
+
             $probleme = self::controlerLigne($rangee);
             if ($probleme !== null) {
                 $erreurs[] = ['ligne' => $numero, 'message' => $probleme, 'matricule' => $rangee['matricule'] ?? ''];
@@ -128,10 +149,16 @@ class ImportEtudiants
 
         DB::transaction(function () use ($lignes, &$crees, &$classesManquantes) {
             foreach ($lignes as $rangee) {
-                $classe = Classe::where('nom', $rangee['classe'])->first();
+                $role = $rangee['role'] ?? 'etudiant';
+                $estEtudiant = in_array($role, ['etudiant', 'president'], true);
 
-                if ($classe === null) {
-                    $classesManquantes[] = $rangee['classe'];
+                $classe = null;
+                if ($estEtudiant) {
+                    $classe = Classe::where('nom', $rangee['classe'])->first();
+
+                    if ($classe === null) {
+                        $classesManquantes[] = $rangee['classe'];
+                    }
                 }
 
                 $code = strtoupper(Str::random(6));
@@ -142,9 +169,11 @@ class ImportEtudiants
                     'prenom' => ucwords(mb_strtolower($rangee['prenom'])),
                     'email' => $rangee['email'],
                     'date_naissance' => null,
-                    'role' => 'etudiant',
+                    'role' => $role,
                     'classe_id' => $classe?->id,
-                    'niveau' => is_numeric($rangee['niveau']) ? (int) $rangee['niveau'] : $classe?->niveau,
+                    'niveau' => $estEtudiant
+                        ? (is_numeric($rangee['niveau']) ? (int) $rangee['niveau'] : $classe?->niveau)
+                        : null,
                     'actif' => false,
                     'code_activation' => $code,
                     'code_expire_le' => now()->addDays(7),
@@ -155,6 +184,7 @@ class ImportEtudiants
                     'matricule' => $utilisateur->matricule,
                     'nom' => $utilisateur->nomComplet(),
                     'email' => $utilisateur->email,
+                    'role' => $role,
                     'code' => $code,
                 ];
             }
@@ -320,7 +350,13 @@ class ImportEtudiants
 
     public static function controlerLigne(array $rangee): ?string
     {
-        foreach (self::COLONNES as $colonne) {
+        $role = $rangee['role'] ?? 'etudiant';
+        $estEtudiant = in_array($role, ['etudiant', 'president'], true);
+
+        // Ligne etudiante : toutes les colonnes du rapport sont obligatoires.
+        // Ligne enseignant : matricule, nom, prenom, e-mail suffisent.
+        $exigees = $estEtudiant ? self::COLONNES : ['matricule', 'nom', 'prenom', 'email'];
+        foreach ($exigees as $colonne) {
             if (! isset($rangee[$colonne]) || $rangee[$colonne] === '') {
                 return 'Valeur manquante dans la colonne « ' . $colonne . ' ».';
             }
@@ -335,10 +371,55 @@ class ImportEtudiants
             return 'Adresse e-mail invalide.';
         }
 
-        if (! is_numeric($rangee['niveau']) || ! in_array((int) $rangee['niveau'], [1, 2, 3], true)) {
+        if ($estEtudiant && (! is_numeric($rangee['niveau'] ?? null)
+            || ! in_array((int) $rangee['niveau'], [1, 2, 3], true))) {
             return 'Niveau invalide (attendu : 1, 2 ou 3).';
         }
 
         return null;
+    }
+
+    /* ------------------------------------------------------------------ */
+    /* Colonne « role »                                                     */
+    /* ------------------------------------------------------------------ */
+
+    /**
+     * Ramene la valeur de la colonne « role » vers une cle du systeme.
+     *   - chaîne vide -> 'etudiant' (valeur par defaut) ;
+     *   - valeur inconnue ou interdite (super_admin, representant...) -> null.
+     */
+    public static function normaliserRole(string $brut): ?string
+    {
+        $valeur = self::sansAccents(mb_strtolower(trim($brut)));
+
+        if ($valeur === '') {
+            return 'etudiant';
+        }
+
+        $alias = [
+            'etudiant' => 'etudiant',
+            'etudiants' => 'etudiant',
+            'president' => 'president',
+            'president des etudiants' => 'president',
+            'enseignant' => 'enseignant',
+            'enseignants' => 'enseignant',
+            'administrateur' => 'administrateur',
+            'admin' => 'administrateur',
+        ];
+
+        return $alias[$valeur] ?? null;
+    }
+
+    /** Supprime les accents pour comparer sans se soucier des majuscules. */
+    private static function sansAccents(string $texte): string
+    {
+        return strtr($texte, [
+            'à' => 'a', 'â' => 'a', 'ä' => 'a', 'á' => 'a',
+            'é' => 'e', 'è' => 'e', 'ê' => 'e', 'ë' => 'e',
+            'î' => 'i', 'ï' => 'i', 'í' => 'i',
+            'ô' => 'o', 'ö' => 'o', 'ó' => 'o',
+            'ù' => 'u', 'û' => 'u', 'ü' => 'u', 'ú' => 'u',
+            'ç' => 'c', 'œ' => 'oe', 'æ' => 'ae',
+        ]);
     }
 }

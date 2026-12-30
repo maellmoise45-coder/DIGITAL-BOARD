@@ -1,0 +1,5 @@
+matricule,nom,prenom,email,niveau,classe,filiere,role
+IAI25901,EXEMPLE,Etudiant,etudiant.exemple@iaicameroun.com,1,L1A,Informatique,etudiant
+IAI25902,EXEMPLE,President,president.exemple@iaicameroun.com,2,L2G,Informatique,president
+PROF25901,EXEMPLE,Enseignant,enseignant.exemple@iaicameroun.com,,,,enseignant
+PROF25902,EXEMPLE,Administrateur,admin.exemple@iaicameroun.com,,,,administrateur

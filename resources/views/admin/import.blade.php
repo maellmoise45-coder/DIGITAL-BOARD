@@ -23,17 +23,33 @@
                 <tr><td><code>niveau</code></td><td>1</td></tr>
                 <tr><td><code>classe</code></td><td>L1A</td></tr>
                 <tr><td><code>filiere</code></td><td>Informatique</td></tr>
+                <tr><td><code>role</code> <span class="etiquette">optionnelle</span></td><td>etudiant</td></tr>
             </tbody>
         </table>
         <p class="petit">
             Une colonne manquante entraîne le refus du fichier ; les doublons de matricule
             sont signalés et ignorés.
         </p>
+
+        <div class="encart" style="background:#eef4ff;border-left:4px solid #2f5496;padding:10px 14px;border-radius:6px;margin-bottom:16px">
+            <strong>Colonne « role » — rôles limités :</strong>
+            seuls <strong>4 rôles</strong> sont autorisés à l'import
+            (jamais super administrateur) :
+            <ul style="margin:6px 0 0 18px;padding:0">
+                <li><code>etudiant</code> (valeur par défaut) ou <code>president</code>
+                    → ligne étudiante : <em>classe + niveau obligatoires</em> ;</li>
+                <li><code>enseignant</code> ou <code>administrateur</code> (alias <code>admin</code>)
+                    → ligne enseignant : <em>sans classe</em>.</li>
+            </ul>
+            Toute autre valeur fait échouer la ligne.
+        </div>
+
         <div class="encart" style="background:#eef4ff;border-left:4px solid #2f5496;padding:10px 14px;border-radius:6px;margin-bottom:16px">
             <strong>Fichiers modèles à télécharger :</strong>
             <a href="{{ url('fichiers/L2G_niveau2.xlsx') }}">L2G (niveau 2)</a> ·
             <a href="{{ url('fichiers/L1G_niveau1.xlsx') }}">L1G (niveau 1)</a> ·
-            <a href="{{ url('fichiers/Niveau3_GL_SR.xlsx') }}">Niveau 3 (GL et SR)</a>
+            <a href="{{ url('fichiers/Niveau3_GL_SR.xlsx') }}">Niveau 3 (GL et SR)</a> ·
+            <a href="{{ url('fichiers/modele_roles.csv') }}">Modèle avec la colonne rôle (CSV)</a>
         </div>
 
         <form method="POST" action="{{ url('admin/import') }}" enctype="multipart/form-data">
