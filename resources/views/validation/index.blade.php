@@ -1,10 +1,10 @@
 @extends('layout')
 
-@section('titre', 'Validation des annonces')
+@section('titre', 'Messages')
 
 @section('contenu')
-    <h1>Annonces à valider</h1>
-    <p class="sous-titre">UC09 — Valider ou rejeter · l'annonce validée devient visible pour sa cible.</p>
+    <h1>Messages — communiqués en attente</h1>
+    <p class="sous-titre">Communiqués du président et des enseignants en attente de validation · UC09 — valider ou rejeter.</p>
 
     @if(! $peutValider && ! auth()->user()->estAdmin())
         <div class="message alerte">

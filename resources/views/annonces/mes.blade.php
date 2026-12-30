@@ -1,10 +1,10 @@
 @extends('layout')
 
-@section('titre', 'Mes annonces')
+@section('titre', 'Communiqués')
 
 @section('contenu')
-    <h1>Mes annonces</h1>
-    <p class="sous-titre">Suivi de vos publications : brouillons, annonces soumises, publiées ou rejetées.</p>
+    <h1>Mes communiqués</h1>
+    <p class="sous-titre">Suivi de vos publications : brouillons, communiqués soumis, publiés ou rejetés.</p>
 
     @auth
         @if(auth()->user()->peutRediger())

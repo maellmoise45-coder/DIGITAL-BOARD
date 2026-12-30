@@ -75,7 +75,9 @@
                 <strong>{{ $annonce->libelleCategorie() }}</strong>
                 · {{ $annonce->auteur ? $annonce->auteur->libelleRole() : 'Anonyme' }}
                 · {{ $annonce->publiee_le?->format('d/m/Y à H:i') ?? $annonce->created_at->format('d/m/Y') }}
-                · Cible : {{ $annonce->cibleLisible() }}
+                @unless(auth()->user()?->estEtudiant())
+                    · Cible : {{ $annonce->cibleLisible() }}
+                @endunless
                 @if($annonce->pieces->count())
                     · {{ $annonce->pieces->count() }} pièce(s) jointe(s)
                 @endif

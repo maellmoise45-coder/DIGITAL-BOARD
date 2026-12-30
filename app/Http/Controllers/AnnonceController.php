@@ -10,6 +10,7 @@ use App\Support\Categorie;
 use App\Support\EnvoiPush;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 
 /**
@@ -94,6 +95,9 @@ class AnnonceController
             abort(403, 'Cette annonce n\'est pas destinée à votre profil.');
         }
 
+        /* Etape 11 : ouvrir un communique le marque comme lu (badge vert). */
+        $request->user()?->marquerLue($annonce);
+
         return view('annonces.show', ['annonce' => $annonce]);
     }
 
@@ -144,9 +148,8 @@ class AnnonceController
         }
 
         return view('annonces.create', [
-            'categories' => Categorie::toutes(),
+            'categories' => Categorie::auChoix(),
             'classes' => Classe::orderBy('niveau')->orderBy('nom')->get(),
-            'filieres' => Classe::distinct()->orderBy('filiere')->pluck('filiere'),
             'niveaux' => [1, 2, 3],
         ]);
     }
@@ -161,16 +164,14 @@ class AnnonceController
         }
 
         $donnees = $request->validate([
-            'titre' => ['required', 'string', 'max:150'],
+            /* Etape 10 : plus de champ « Titre » — genere plus bas. */
             'contenu' => ['required', 'string', 'max:20000'],
-            'categorie' => ['required', Rule::in(Categorie::cles())],
+            'categorie' => ['required', Rule::in(Categorie::AFFICHEES)],
+            'categorie.in' => 'Catégorie non disponible : choisissez parmi les catégories proposées.',
             'action' => ['nullable', Rule::in(['brouillon', 'soumise', 'publiee'])],
             'cible_ecole' => ['nullable', 'boolean'],
-            'cible_personnel' => ['nullable', 'boolean'],
             'niveaux' => ['nullable', 'array'],
             'niveaux.*' => ['integer', Rule::in([1, 2, 3])],
-            'filieres' => ['nullable', 'array'],
-            'filieres.*' => ['string', 'max:60'],
             'classes' => ['nullable', 'array'],
             'classes.*' => ['string', 'max:10', Rule::exists('classes', 'nom')],
             'pieces' => ['nullable', 'array'],
@@ -178,18 +179,13 @@ class AnnonceController
         ]);
 
         /* --- Construction de la cible (UC14) --- */
+        /* Etape 10 : ni filiere ni « personnel » — seulement ecole, niveaux, classes. */
         $cibles = [];
         if ($request->boolean('cible_ecole')) {
             $cibles[] = ['type' => 'ecole', 'valeur' => 'toutes'];
         }
-        if ($request->boolean('cible_personnel')) {
-            $cibles[] = ['type' => 'personnel', 'valeur' => 'personnel'];
-        }
         foreach ((array) $request->input('niveaux', []) as $n) {
             $cibles[] = ['type' => 'niveau', 'valeur' => (string) (int) $n];
-        }
-        foreach ((array) $request->input('filieres', []) as $f) {
-            $cibles[] = ['type' => 'filiere', 'valeur' => $f];
         }
         foreach ((array) $request->input('classes', []) as $c) {
             $cibles[] = ['type' => 'classe', 'valeur' => $c];
@@ -234,8 +230,16 @@ class AnnonceController
         }
 
         /* --- Enregistrement --- */
+        /* Etape 10 : titre genere automatiquement (premiere phrase du contenu). */
+        $premiereLigne = strtok(strip_tags($donnees['contenu']), "\n");
+        $titre = trim(preg_replace('/\s+/', ' ', (string) $premiereLigne));
+        $titre = Str::limit($titre, 120, '…');
+        if ($titre === '') {
+            $titre = Categorie::libelle($categorie) . ' du ' . now()->format('d/m/Y');
+        }
+
         $annonce = Annonce::create([
-            'titre' => $donnees['titre'],
+            'titre' => $titre,
             'contenu' => $donnees['contenu'],
             'categorie' => $categorie,
             'statut' => $statut,
@@ -266,7 +270,7 @@ class AnnonceController
         if ($statut === 'publiee') {
             EnvoiPush::envoyer(
                 'Nouvelle annonce — DIGITAL-BOARD',
-                $donnees['titre'],
+                $titre,
                 url('/annonce/' . $annonce->id)
             );
         }

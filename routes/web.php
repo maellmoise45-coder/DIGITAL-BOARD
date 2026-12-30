@@ -4,7 +4,7 @@ use App\Http\Controllers\AbonnementController;
 use App\Http\Controllers\AdminController;
 use App\Http\Controllers\AnnonceController;
 use App\Http\Controllers\AuthController;
-use App\Http\Controllers\ContactController;
+use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\ValidationController;
 use Illuminate\Support\Facades\Route;
 
@@ -62,11 +62,13 @@ Route::middleware('auth')->group(function () {
     Route::post('/validation/{id}/valider', [ValidationController::class, 'valider'])->whereNumber('id')->middleware('role:administrateur,super_admin');
     Route::post('/validation/{id}/rejeter', [ValidationController::class, 'rejeter'])->whereNumber('id')->middleware('role:administrateur,super_admin');
 
-    /* UC06 : contacter le president (pas pour les etudiants : aucune interaction). */
-    Route::get('/contact', [ContactController::class, 'formulaire'])->middleware($personnel);
-    Route::post('/contact', [ContactController::class, 'envoyer'])->middleware($personnel);
-    Route::get('/messages', [ContactController::class, 'boite'])->middleware('role:president,super_admin');
-    Route::post('/messages/{id}/lu', [ContactController::class, 'marquerLu'])->whereNumber('id')->middleware('role:president,super_admin');
+    /* Etape 8 : plus aucune messagerie entre comptes (UC06 retire). */
+
+    /* Etape 11 : notifications — liste des communiques, lecture, preference. */
+    Route::get('/notifications', [NotificationController::class, 'index'])->name('notifications');
+    Route::post('/notifications/{id}/lue', [NotificationController::class, 'marquerLue'])->whereNumber('id');
+    Route::post('/notifications/tout-lu', [NotificationController::class, 'toutLue']);
+    Route::post('/notifications/preference', [NotificationController::class, 'preference']);
 
     /* Notifications push : abonnement du navigateur (fonction type messagerie). */
     Route::get('/notifications/etat', [AbonnementController::class, 'etat']);

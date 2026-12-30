@@ -18,7 +18,9 @@
                 · le {{ $annonce->publiee_le->format('d/m/Y à H:i') }}
             @endif
             <br>
-            Cible : <strong>{{ $annonce->cibleLisible() }}</strong>
+            @unless(auth()->user()?->estEtudiant())
+                Cible : <strong>{{ $annonce->cibleLisible() }}</strong>
+            @endunless
             @if($annonce->valideur)
                 <br>Validé par {{ $annonce->valideur->nomComplet() }} le {{ $annonce->traitee_le?->format('d/m/Y à H:i') }}
             @endif

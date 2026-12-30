@@ -44,6 +44,12 @@ class EnvoiPush
     /** @param  \Illuminate\Database\Eloquent\Builder $query abonnements cibles */
     private static function envoyerVers($query, string $titre, string $message, ?string $url = null): int
     {
+        /* Etape 11 : les notifications sont desactivables a volonte —
+           on ignore les abonnes qui les ont coupees. */
+        $query = $query->whereHas('user', function ($q) {
+            $q->where('notifications_actives', true);
+        });
+
         $public = config('push.vapid.public_key');
         $prive  = config('push.vapid.private_key');
 

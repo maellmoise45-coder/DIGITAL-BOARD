@@ -10,10 +10,8 @@
         @csrf
 
         <div class="carte">
-            <label for="titre">Titre</label>
-            <input type="text" id="titre" name="titre" value="{{ old('titre') }}"
-                   maxlength="150" required placeholder="Ex. Calendrier des examens du semestre">
-            @error('titre')<div class="champ-erreur">{{ $message }}</div>@enderror
+            {{-- Etape 10 : plus de champ « Titre » — le titre est genere automatiquement
+                 a partir du contenu du communiqué. --}}
 
             <label for="categorie">Catégorie</label>
             <select id="categorie" name="categorie" required>
@@ -49,52 +47,55 @@
                         <strong>Enseignant :</strong> vous ne ciblez que des <strong>classes précises</strong> —
                         jamais toute l'école, un niveau ou une filière (règle de l'étape 7).
                     </div>
+
+                    <div style="margin-top:10px">
+                        <strong>Classes (obligatoire — au moins une)</strong>
+                        <select name="classes[]" multiple size="8">
+                            @foreach($classes as $classe)
+                                <option value="{{ $classe->nom }}"
+                                    @selected(in_array($classe->nom, (array) old('classes', [])))>
+                                    {{ $classe->nom }} — niveau {{ $classe->niveau }} — {{ $classe->filiere }}
+                                </option>
+                            @endforeach
+                        </select>
+                        <div class="petit">Maintenez Ctrl (ou Cmd) pour sélectionner plusieurs classes.</div>
+                    </div>
                 @else
+                    {{-- Etape 10 : « Tout l'établissement » coche -> les choix
+                         niveau et classe se ferment (bloc masque et vide). --}}
                     <label class="case">
-                        <input type="checkbox" name="cible_ecole" value="1" @checked(old('cible_ecole'))>
-                        Toute l'école
-                    </label>
-                    <label class="case">
-                        <input type="checkbox" name="cible_personnel" value="1" @checked(old('cible_personnel'))>
-                        Personnel uniquement (enseignants et administration)
+                        <input type="checkbox" name="cible_ecole" id="cible_ecole" value="1" @checked(old('cible_ecole'))>
+                        Tout l'établissement
                     </label>
 
-                    <div class="ligne" style="margin-top:10px">
-                        <div>
-                            <strong>Niveaux</strong>
-                            @foreach($niveaux as $n)
-                                <label class="case">
-                                    <input type="checkbox" name="niveaux[]" value="{{ $n }}"
-                                           @checked(in_array($n, (array) old('niveaux', [])))>
-                                    Niveau {{ $n }}
-                                </label>
-                            @endforeach
+                    <div id="bloc-cibles">
+                        <div class="ligne" style="margin-top:10px">
+                            <div>
+                                <strong>Niveaux</strong>
+                                @foreach($niveaux as $n)
+                                    <label class="case">
+                                        <input type="checkbox" name="niveaux[]" value="{{ $n }}"
+                                               @checked(in_array($n, (array) old('niveaux', [])))>
+                                        Niveau {{ $n }}
+                                    </label>
+                                @endforeach
+                            </div>
                         </div>
-                        <div>
-                            <strong>Filières</strong>
-                            @foreach($filieres as $f)
-                                <label class="case">
-                                    <input type="checkbox" name="filieres[]" value="{{ $f }}"
-                                           @checked(in_array($f, (array) old('filieres', [])))>
-                                    {{ $f }}
-                                </label>
-                            @endforeach
+
+                        <div style="margin-top:10px">
+                            <strong>Classes</strong>
+                            <select name="classes[]" multiple size="8">
+                                @foreach($classes as $classe)
+                                    <option value="{{ $classe->nom }}"
+                                        @selected(in_array($classe->nom, (array) old('classes', [])))>
+                                        {{ $classe->nom }} — niveau {{ $classe->niveau }} — {{ $classe->filiere }}
+                                    </option>
+                                @endforeach
+                            </select>
+                            <div class="petit">Maintenez Ctrl (ou Cmd) pour sélectionner plusieurs classes.</div>
                         </div>
                     </div>
                 @endif
-
-                <div style="margin-top:10px">
-                    <strong>Classes{{ auth()->user()->estEnseignant() ? ' (obligatoire — au moins une)' : '' }}</strong>
-                    <select name="classes[]" multiple size="8">
-                        @foreach($classes as $classe)
-                            <option value="{{ $classe->nom }}"
-                                @selected(in_array($classe->nom, (array) old('classes', [])))>
-                                {{ $classe->nom }} — niveau {{ $classe->niveau }} — {{ $classe->filiere }}
-                            </option>
-                        @endforeach
-                    </select>
-                    <div class="petit">Maintenez Ctrl (ou Cmd) pour sélectionner plusieurs classes.</div>
-                </div>
             </fieldset>
         </div>
 
@@ -161,4 +162,26 @@
         <strong>Rappel :</strong> les communiqués du président et des enseignants passent toujours
         par la validation ; l'administrateur publie directement s'il le souhaite.
     </div>
+
+    <script>
+    /* Etape 10 : « Tout l'établissement » coche -> les choix niveau et classe
+       se ferment (masques et vides) ; on les rouvre en decochant. */
+    (function () {
+        var ecole = document.getElementById('cible_ecole');
+        var bloc  = document.getElementById('bloc-cibles');
+        if (!ecole || !bloc) return;
+
+        function appliquer() {
+            if (ecole.checked) {
+                bloc.style.display = 'none';
+                bloc.querySelectorAll('input[type=checkbox]').forEach(function (c) { c.checked = false; });
+                bloc.querySelectorAll('select option').forEach(function (o) { o.selected = false; });
+            } else {
+                bloc.style.display = '';
+            }
+        }
+        ecole.addEventListener('change', appliquer);
+        appliquer();
+    })();
+    </script>
 @endsection

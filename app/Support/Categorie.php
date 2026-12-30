@@ -46,11 +46,29 @@ final class Categorie
             'validation' => false,
             'directe' => true,
         ],
+        'autre' => [
+            'libelle' => 'Autre',
+            'validation' => true,
+            'directe' => false,
+        ],
     ];
+
+    /**
+     * Etape 10 : seules les 4 premieres categories + « Autre » sont
+     * proposees au redacteur (les autres restent affichees pour les
+     * annonces deja enregistrees).
+     */
+    public const AFFICHEES = ['communique', 'discipline', 'frais', 'examens', 'autre'];
 
     public static function toutes(): array
     {
         return self::LISTE;
+    }
+
+    /** Les categories visibles dans le formulaire de redaction. */
+    public static function auChoix(): array
+    {
+        return array_intersect_key(self::LISTE, array_flip(self::AFFICHEES));
     }
 
     public static function libelle(string $cle): string

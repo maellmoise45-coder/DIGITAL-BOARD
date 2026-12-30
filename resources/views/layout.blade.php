@@ -45,6 +45,38 @@
     header.entete nav { display: flex; flex-wrap: wrap; gap: 12px; font-size: 15px; }
     header.entete nav a { color: var(--bleu-clair); text-decoration: none; }
     header.entete nav a:hover { text-decoration: underline; }
+    /* Barre deroulante groupant les fonctionnalites par role (etape 12) */
+    .menu-deroulant { position: relative; display: inline-block; }
+    .menu-deroulant > button {
+        background: transparent; border: 1px solid var(--bleu-moyen); color: #fff;
+        padding: 6px 12px; border-radius: 3px; cursor: pointer;
+        font-family: inherit; font-size: 15px;
+    }
+    .menu-deroulant > button:hover { background: rgba(255,255,255,.12); }
+    .menu-deroulant .panneau {
+        display: none; position: absolute; top: calc(100% + 6px); left: 0; z-index: 100;
+        background: #fff; border: 1px solid var(--gris); border-radius: 4px;
+        box-shadow: 0 6px 18px rgba(0,0,0,.18); min-width: 230px; padding: 6px 0;
+    }
+    .menu-deroulant:hover .panneau, .menu-deroulant:focus-within .panneau { display: block; }
+    .menu-deroulant .groupe-titre {
+        font-size: 12px; text-transform: uppercase; letter-spacing: .6px; color: #777;
+        padding: 7px 14px 3px; border-top: 1px solid #eee; margin-top: 4px;
+    }
+    .menu-deroulant .groupe-titre:first-child { border-top: none; margin-top: 0; }
+    .menu-deroulant .panneau a {
+        display: block; padding: 7px 14px; color: var(--bleu-fonce);
+        text-decoration: none; font-size: 15px;
+    }
+    .menu-deroulant .panneau a:hover { background: var(--bleu-clair); }
+    /* Badge vert : nombre de communiques non lus (etape 11) */
+    .cloche { position: relative; text-decoration: none; display: inline-flex; align-items: center; gap: 4px; color: #fff; }
+    .badge-vert {
+        background: #43a047; color: #fff; border: 1px solid #fff;
+        min-width: 19px; height: 19px; line-height: 17px; text-align: center;
+        border-radius: 10px; font-size: 12px; font-weight: bold; padding: 0 4px;
+    }
+    .badge-vert.zero { background: #6b7280; }
     header.entete .droite { margin-left: auto; display: flex; align-items: center; gap: 12px; font-size: 15px; }
     header.entete .badge {
         background: var(--bleu-moyen); color: #10233f;
@@ -56,9 +88,9 @@
     h3 { color: var(--bleu-fonce); font-size: 17px; margin: 16px 0 6px; }
     .sous-titre { color: #555; margin-top: 0; font-size: 15px; }
     .carte {
-        background: #fff; border: 1px solid var(--gris);
-        border-top: 4px solid var(--bleu-fonce);
-        padding: 16px 18px; margin-bottom: 18px; border-radius: 3px;
+        background: #fff; border: 1px solid #e4e7eb;
+        border-top: 2px solid var(--bleu-fonce);
+        padding: 14px 16px; margin-bottom: 16px; border-radius: 3px;
     }
     .message { padding: 10px 14px; border-radius: 3px; margin-bottom: 14px; font-size: 15px; }
     .succes { background: #e8f5e9; border: 1px solid var(--vert); color: #1b5e20; }
@@ -68,7 +100,7 @@
     label { display: block; font-weight: bold; margin: 12px 0 4px; font-size: 15px; }
     input[type=text], input[type=password], input[type=date], input[type=email],
     input[type=file], select, textarea {
-        width: 100%; padding: 8px 10px; border: 1px solid #999;
+        width: 100%; padding: 7px 9px; border: 1px solid #c9cdd3;
         border-radius: 3px; font-family: inherit; font-size: 15px; background: #fff;
     }
     textarea { min-height: 130px; resize: vertical; }
@@ -84,7 +116,7 @@
     .bouton-vert { background: var(--vert); }
     .bouton-petit { padding: 4px 10px; font-size: 13px; }
     table { width: 100%; border-collapse: collapse; background: #fff; font-size: 15px; }
-    th, td { border: 1px solid var(--gris); padding: 7px 9px; text-align: left; vertical-align: top; }
+    th, td { border: 1px solid #e4e7eb; padding: 5px 8px; text-align: left; vertical-align: top; }
     th { background: var(--bleu-clair); color: #10233f; }
     tr:nth-child(even) td { background: #fafbfc; }
     .etiquette {
@@ -101,7 +133,7 @@
     .ligne > * { flex: 1 1 260px; }
     .case { display: flex; align-items: center; gap: 6px; font-weight: normal; margin: 4px 0; }
     .case input { width: auto; }
-    fieldset { border: 1px solid var(--gris); border-radius: 3px; padding: 10px 14px; margin-top: 12px; }
+    fieldset { border: 1px solid #e4e7eb; border-radius: 3px; padding: 8px 12px; margin-top: 12px; }
     legend { font-weight: bold; color: var(--bleu-fonce); font-size: 15px; padding: 0 6px; }
     .pagination { margin-top: 14px; display: flex; gap: 6px; flex-wrap: wrap; }
     .pagination a, .pagination span {
@@ -122,36 +154,55 @@
 
 <header class="entete">
     <span class="logo"><img src="{{ url('logo.png') }}" alt="Logo DIGITAL-BOARD" class="logo-img"> DIGITAL-BOARD <span style="font-weight:normal;font-size:15px;opacity:.9">— Babillard de l'IAI Yaoundé</span></span>
-    <nav>
-        <a href="{{ url('/') }}">Accueil</a>
-        <a href="{{ url('archives') }}">📦 Archives</a>
-        <a href="{{ url('installation') }}">📱 Installer l'app</a>
-        @auth
-            @unless(auth()->user()->estEtudiant())
-                <a href="{{ url('mes-annonces') }}">Mes annonces</a>
-            @endunless
-            @if(auth()->user()->peutRediger())
-                <a href="{{ url('annonces/nouvelle') }}">Nouvelle annonce</a>
+    @auth
+        @php
+            $nonLues = auth()->user()->communiquesNonLues();
+        @endphp
+    <div class="menu-deroulant">
+        <button type="button">☰ Fonctionnalités ▾</button>
+        <div class="panneau">
+            @php
+                $u = auth()->user();
+            @endphp
+            <div class="groupe-titre">Consultation</div>
+            <a href="{{ url('/') }}">Accueil — le babillard</a>
+            <a href="{{ url('archives') }}">📦 Archives</a>
+            <a href="{{ url('notifications') }}">🔔 Notifications <span class="badge-vert {{ $nonLues ? '' : 'zero' }}">{{ $nonLues }}</span></a>
+
+            @if($u->peutRediger())
+                <div class="groupe-titre">Rédaction</div>
+                <a href="{{ url('mes-annonces') }}">Communiqués</a>
+                <a href="{{ url('annonces/nouvelle') }}">+ Nouvelle annonce</a>
             @endif
-            @if(auth()->user()->peutValider())
-                <a href="{{ url('validation') }}">Validation</a>
+
+            @if($u->peutValider())
+                <div class="groupe-titre">Validation</div>
+                <a href="{{ url('validation') }}">Messages (communiqués en attente)</a>
             @endif
-            @if(in_array(auth()->user()->role, ['president', 'super_admin']))
-                <a href="{{ url('messages') }}">Messages reçus</a>
-            @endif
-            @if(auth()->user()->gererComptes())
+
+            @if($u->gererComptes())
+                <div class="groupe-titre">Administration</div>
                 <a href="{{ url('admin/import') }}">Import Excel/CSV</a>
                 <a href="{{ url('admin/comptes') }}">Comptes</a>
             @endif
-            @unless(auth()->user()->estEtudiant())
-                <a href="{{ url('contact') }}">Contacter le président</a>
-            @endunless
-        @endauth
-    </nav>
+
+            <div class="groupe-titre">Application</div>
+            <a href="{{ url('installation') }}">📱 Installer l'app</a>
+        </div>
+    </div>
+    @else
+        <nav>
+            <a href="{{ url('/') }}">Accueil</a>
+            <a href="{{ url('archives') }}">📦 Archives</a>
+            <a href="{{ url('installation') }}">📱 Installer l'app</a>
+        </nav>
+    @endauth
     <div class="droite">
-        <button type="button" class="bouton bouton-secondaire bouton-petit" id="btn-sonnerie"
-                title="Activer la sonnerie et les notifications de nouvelles annonces">🔔 Notifications</button>
         @auth
+            <a class="cloche" href="{{ url('notifications') }}"
+               title="{{ $nonLues }} communiqué(s) non lu(s)">🔔<span class="badge-vert {{ $nonLues ? '' : 'zero' }}">{{ $nonLues }}</span></a>
+            <button type="button" class="bouton bouton-secondaire bouton-petit" id="btn-sonnerie"
+                    title="Activer la sonnerie et les notifications de nouvelles annonces">🔔 Activer</button>
             <span>{{ auth()->user()->nomComplet() }}</span>
             <span class="badge">{{ auth()->user()->libelleRole() }}</span>
             <form method="POST" action="{{ url('deconnexion') }}" style="display:inline">

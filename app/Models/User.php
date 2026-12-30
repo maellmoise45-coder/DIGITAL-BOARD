@@ -29,6 +29,7 @@ class User extends Authenticatable
         'classe_id',
         'niveau',
         'actif',
+        'notifications_actives',
         'code_activation',
         'code_expire_le',
         'delegation_active',
@@ -48,6 +49,7 @@ class User extends Authenticatable
             'date_naissance' => 'date',
             'code_expire_le' => 'datetime',
             'actif' => 'boolean',
+            'notifications_actives' => 'boolean',
             'delegation_active' => 'boolean',
             'password' => 'string',
         ];
@@ -136,6 +138,29 @@ class User extends Authenticatable
     public function estEnseignant(): bool
     {
         return $this->role === 'enseignant';
+    }
+
+    /**
+     * Etape 11 : nombre de communiques publies non encore ouverts
+     * par cet utilisateur (affiche dans le badge vert du bandeau).
+     */
+    public function communiquesNonLues(): int
+    {
+        return Annonce::query()
+            ->where('statut', 'publiee')
+            ->nonArchivees()
+            ->visiblesPour($this)
+            ->whereNotIn('id', AnnonceLue::where('user_id', $this->id)->select('annonce_id'))
+            ->count();
+    }
+
+    /** Etape 11 : l'utilisateur a ouvert ce communique. */
+    public function marquerLue(Annonce $annonce): void
+    {
+        AnnonceLue::firstOrCreate(
+            ['user_id' => $this->id, 'annonce_id' => $annonce->id],
+            ['lu_le' => now()]
+        );
     }
 
     /** Niveau de l'utilisateur : celui de sa classe ou celui de sa responsabilite. */
