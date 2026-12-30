@@ -9,6 +9,7 @@ use App\Models\PieceJointe;
 use App\Support\Categorie;
 use App\Support\EnvoiPush;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
@@ -284,15 +285,24 @@ class AnnonceController
         return redirect('/mes-annonces')->with('succes', $message);
     }
 
-    /** Liste des annonces de l'auteur (tous statuts). */
+    /** Liste des annonces de l'auteur (tous statuts) + communiques groupes (style v4). */
     public function mes(Request $request)
     {
-        $annonces = Annonce::where('auteur_id', $request->user()->id)
+        $u = $request->user();
+
+        $annonces = Annonce::where('auteur_id', $u->id)
             ->with(['ciblages', 'pieces', 'valideur'])
             ->latest()
             ->get();
 
-        return view('annonces.mes', ['annonces' => $annonces]);
+        return view('annonces.mes', [
+            'annonces' => $annonces,
+            'groupes' => Annonce::where('statut', 'publiee')->nonArchivees()->visiblesPour($u)
+                ->with(['ciblages', 'pieces'])
+                ->orderByDesc('publiee_le')->get()->groupBy('categorie'),
+            'lus' => DB::table('annonces_lues')->where('user_id', $u->id)
+                ->pluck('annonce_id')->flip(),
+        ]);
     }
 
     /**

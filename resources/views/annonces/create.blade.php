@@ -48,18 +48,24 @@
                         jamais toute l'école, un niveau ou une filière (règle de l'étape 7).
                     </div>
 
-                    <div style="margin-top:10px">
-                        <strong>Classes (obligatoire — au moins une)</strong>
-                        <select name="classes[]" multiple size="8">
-                            @foreach($classes as $classe)
-                                <option value="{{ $classe->nom }}"
-                                    @selected(in_array($classe->nom, (array) old('classes', [])))>
-                                    {{ $classe->nom }} — niveau {{ $classe->niveau }} — {{ $classe->filiere }}
-                                </option>
-                            @endforeach
-                        </select>
-                        <div class="petit">Maintenez Ctrl (ou Cmd) pour sélectionner plusieurs classes.</div>
+                    {{-- Etape 7 : classes groupees par niveau, cases a cocher --}}
+                    <div id="bloc-cibles" class="ligne">
+                        @foreach($classes->groupBy('niveau') as $n => $liste)
+                            <div class="groupe-niveau">
+                                <strong>Niveau {{ $n }}</strong>
+                                <div class="classes">
+                                    @foreach($liste as $classe)
+                                        <label class="case">
+                                            <input type="checkbox" name="classes[]" value="{{ $classe->nom }}"
+                                                   @checked(in_array($classe->nom, (array) old('classes', [])))>
+                                            {{ $classe->nom }}
+                                        </label>
+                                    @endforeach
+                                </div>
+                            </div>
+                        @endforeach
                     </div>
+                    <div class="petit">Cochez au moins une classe (obligatoire).</div>
                 @else
                     {{-- Etape 10 : « Tout l'établissement » coche -> les choix
                          niveau et classe se ferment (bloc masque et vide). --}}
@@ -68,32 +74,26 @@
                         Tout l'établissement
                     </label>
 
-                    <div id="bloc-cibles">
-                        <div class="ligne" style="margin-top:10px">
-                            <div>
-                                <strong>Niveaux</strong>
-                                @foreach($niveaux as $n)
-                                    <label class="case">
-                                        <input type="checkbox" name="niveaux[]" value="{{ $n }}"
-                                               @checked(in_array($n, (array) old('niveaux', [])))>
-                                        Niveau {{ $n }}
-                                    </label>
-                                @endforeach
+                    {{-- Classes groupees par niveau : cocher « Niveau X » ouvre ses classes (style v4) --}}
+                    <div id="bloc-cibles" class="ligne">
+                        @foreach($classes->groupBy('niveau') as $n => $liste)
+                            <div class="groupe-niveau">
+                                <label class="case">
+                                    <input type="checkbox" class="niveau" name="niveaux[]" value="{{ $n }}"
+                                           @checked(in_array($n, (array) old('niveaux', [])))>
+                                    <strong>Niveau {{ $n }}</strong>
+                                </label>
+                                <div class="classes">
+                                    @foreach($liste as $classe)
+                                        <label class="case">
+                                            <input type="checkbox" name="classes[]" value="{{ $classe->nom }}"
+                                                   @checked(in_array($classe->nom, (array) old('classes', [])))>
+                                            {{ $classe->nom }}
+                                        </label>
+                                    @endforeach
+                                </div>
                             </div>
-                        </div>
-
-                        <div style="margin-top:10px">
-                            <strong>Classes</strong>
-                            <select name="classes[]" multiple size="8">
-                                @foreach($classes as $classe)
-                                    <option value="{{ $classe->nom }}"
-                                        @selected(in_array($classe->nom, (array) old('classes', [])))>
-                                        {{ $classe->nom }} — niveau {{ $classe->niveau }} — {{ $classe->filiere }}
-                                    </option>
-                                @endforeach
-                            </select>
-                            <div class="petit">Maintenez Ctrl (ou Cmd) pour sélectionner plusieurs classes.</div>
-                        </div>
+                        @endforeach
                     </div>
                 @endif
             </fieldset>
@@ -164,23 +164,32 @@
     </div>
 
     <script>
-    /* Etape 10 : « Tout l'établissement » coche -> les choix niveau et classe
-       se ferment (masques et vides) ; on les rouvre en decochant. */
+    /* Etape 10 + style v4 :
+       - « Tout l'établissement » coche -> les choix niveau et classe se ferment ;
+       - cocher « Niveau X » ouvre (replie sinon) les classes de ce niveau. */
     (function () {
         var ecole = document.getElementById('cible_ecole');
         var bloc  = document.getElementById('bloc-cibles');
-        if (!ecole || !bloc) return;
+        if (!bloc) return;
+        var prof = @json(auth()->user()->estEnseignant());
 
         function appliquer() {
-            if (ecole.checked) {
-                bloc.style.display = 'none';
+            var masque = ecole && ecole.checked;
+            bloc.style.display = masque ? 'none' : '';
+            if (masque) {
                 bloc.querySelectorAll('input[type=checkbox]').forEach(function (c) { c.checked = false; });
-                bloc.querySelectorAll('select option').forEach(function (o) { o.selected = false; });
-            } else {
-                bloc.style.display = '';
             }
+            bloc.querySelectorAll('.groupe-niveau').forEach(function (g) {
+                var niv  = g.querySelector('.niveau');
+                var clss = g.querySelector('.classes');
+                if (!clss) return;
+                var choisie = Array.prototype.some.call(clss.querySelectorAll('input'), function (i) { return i.checked; });
+                clss.style.display = (prof || !niv || niv.checked || choisie) ? '' : 'none';
+            });
         }
-        ecole.addEventListener('change', appliquer);
+
+        if (ecole) ecole.addEventListener('change', appliquer);
+        bloc.addEventListener('change', appliquer);
         appliquer();
     })();
     </script>

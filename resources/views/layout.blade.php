@@ -70,13 +70,38 @@
     }
     .menu-deroulant .panneau a:hover { background: var(--bleu-clair); }
     /* Badge vert : nombre de communiques non lus (etape 11) */
-    .cloche { position: relative; text-decoration: none; display: inline-flex; align-items: center; gap: 4px; color: #fff; }
+    .cloche {
+        position: relative; display: inline-flex; align-items: center; gap: 5px;
+        background: transparent; border: none; color: #fff; cursor: pointer;
+        font-family: inherit; font-size: 15px; padding: 4px 6px; border-radius: 3px;
+    }
+    .cloche:hover { background: rgba(255,255,255,.14); }
     .badge-vert {
         background: #43a047; color: #fff; border: 1px solid #fff;
         min-width: 19px; height: 19px; line-height: 17px; text-align: center;
         border-radius: 10px; font-size: 12px; font-weight: bold; padding: 0 4px;
     }
     .badge-vert.zero { background: #6b7280; }
+    .badge-etat {
+        background: #6b7280; color: #fff; border: 1px solid #9ca3af;
+        padding: 2px 8px; border-radius: 10px; font-size: 12px; white-space: nowrap;
+    }
+    /* Accueil personnalise : bienvenue + mention du role (etape visuelle) */
+    .bienvenue {
+        background: var(--bleu-clair); border: 1px solid #c9d6ea; border-radius: 4px;
+        padding: 7px 12px; margin: 0 0 12px; font-size: 16px; color: #10233f;
+    }
+    .bienvenue .badge { margin-left: 6px; background: var(--bleu-fonce); }
+    /* Cartes repliables de la page « Communiqués » (style v4) */
+    summary { cursor: pointer; font-weight: bold; }
+    details.carte summary { color: var(--bleu-fonce); font-size: 16px; }
+    details.carte summary::marker { color: var(--bleu-fonce); }
+    .compteur {
+        display: inline-block; min-width: 22px; margin-left: 6px;
+        border: 2px solid var(--vert); border-radius: 11px;
+        text-align: center; font-size: 13px; color: var(--vert); font-weight: bold;
+        padding: 0 5px;
+    }
     header.entete .droite { margin-left: auto; display: flex; align-items: center; gap: 12px; font-size: 15px; }
     header.entete .badge {
         background: var(--bleu-moyen); color: #10233f;
@@ -89,8 +114,9 @@
     .sous-titre { color: #555; margin-top: 0; font-size: 15px; }
     .carte {
         background: #fff; border: 1px solid #e4e7eb;
-        border-top: 2px solid var(--bleu-fonce);
-        padding: 14px 16px; margin-bottom: 16px; border-radius: 3px;
+        border-top: 1px solid var(--bleu-fonce);
+        border-radius: 6px;
+        padding: 12px 14px; margin-bottom: 12px;
     }
     .message { padding: 10px 14px; border-radius: 3px; margin-bottom: 14px; font-size: 15px; }
     .succes { background: #e8f5e9; border: 1px solid var(--vert); color: #1b5e20; }
@@ -116,8 +142,8 @@
     .bouton-vert { background: var(--vert); }
     .bouton-petit { padding: 4px 10px; font-size: 13px; }
     table { width: 100%; border-collapse: collapse; background: #fff; font-size: 15px; }
-    th, td { border: 1px solid #e4e7eb; padding: 5px 8px; text-align: left; vertical-align: top; }
-    th { background: var(--bleu-clair); color: #10233f; }
+    th, td { border: 1px solid #e4e7eb; border-width: 0 0 1px; padding: 5px 8px; text-align: left; vertical-align: top; }
+    th { background: var(--bleu-clair); color: #10233f; border-bottom-width: 2px; }
     tr:nth-child(even) td { background: #fafbfc; }
     .etiquette {
         display: inline-block; padding: 2px 9px; border-radius: 10px;
@@ -134,6 +160,9 @@
     .case { display: flex; align-items: center; gap: 6px; font-weight: normal; margin: 4px 0; }
     .case input { width: auto; }
     fieldset { border: 1px solid #e4e7eb; border-radius: 3px; padding: 8px 12px; margin-top: 12px; }
+    /* Ciblage : classes regroupees par niveau (style v4) */
+    .groupe-niveau { margin-bottom: 6px; }
+    .classes { padding-left: 20px; display: flex; flex-wrap: wrap; gap: 2px 16px; }
     legend { font-weight: bold; color: var(--bleu-fonce); font-size: 15px; padding: 0 6px; }
     .pagination { margin-top: 14px; display: flex; gap: 6px; flex-wrap: wrap; }
     .pagination a, .pagination span {
@@ -167,7 +196,7 @@
             <div class="groupe-titre">Consultation</div>
             <a href="{{ url('/') }}">Accueil — le babillard</a>
             <a href="{{ url('archives') }}">📦 Archives</a>
-            <a href="{{ url('notifications') }}">🔔 Notifications <span class="badge-vert {{ $nonLues ? '' : 'zero' }}">{{ $nonLues }}</span></a>
+            <a href="{{ url('notifications') }}">🔔 Notifications</a>
 
             @if($u->peutRediger())
                 <div class="groupe-titre">Rédaction</div>
@@ -199,10 +228,14 @@
     @endauth
     <div class="droite">
         @auth
-            <a class="cloche" href="{{ url('notifications') }}"
-               title="{{ $nonLues }} communiqué(s) non lu(s)">🔔<span class="badge-vert {{ $nonLues ? '' : 'zero' }}">{{ $nonLues }}</span></a>
-            <button type="button" class="bouton bouton-secondaire bouton-petit" id="btn-sonnerie"
-                    title="Activer la sonnerie et les notifications de nouvelles annonces">🔔 Activer</button>
+            {{-- Cloche a double fonction : clic = activer / desactiver les notifications.
+                 Activee : 🔔 + badge vert des non lus. Desactivee : 🔕 + « pas activees ». --}}
+            <button type="button" class="cloche" id="btn-sonnerie"
+                    title="Notifications activées — cliquer pour désactiver">
+                <span id="cloche-symbole">🔔</span>
+                <span class="badge-vert {{ $nonLues ? '' : 'zero' }}" id="cloche-badge">{{ $nonLues }}</span>
+                <span class="badge-etat" id="cloche-etat" style="display:none">Notifications pas activées</span>
+            </button>
             <span>{{ auth()->user()->nomComplet() }}</span>
             <span class="badge">{{ auth()->user()->libelleRole() }}</span>
             <form method="POST" action="{{ url('deconnexion') }}" style="display:inline">
@@ -261,8 +294,12 @@
     var dernier    = null;   // id de la derniere annonce connue
     var premier    = true;   // premier tour : on initialise sans sonner
 
+    /* Notifications coupees par l'utilisateur (cloche a double fonction). */
+    function muet() { return localStorage.getItem('babillard_muet') === '1'; }
+
     /* --- Sonnerie (deux notes, sans fichier audio) --- */
     function sonnerie() {
+        if (muet()) return;
         try {
             var AC = window.AudioContext || window.webkitAudioContext;
             if (!AC) return;
@@ -287,6 +324,7 @@
 
     /* --- Notification du navigateur (ou du service worker) --- */
     function notifier(titre) {
+        if (muet()) return;
         var options = {
             body: titre,
             icon: URL_ICONE,
@@ -306,6 +344,7 @@
 
     /* --- Bandeau discret en haut de la page --- */
     function bandeau(titre) {
+        if (muet()) return;
         var d = document.createElement('div');
         d.id = 'sonnerie-bandeau';
         d.style.cssText = 'position:fixed;top:8px;right:8px;z-index:9999;background:#FFFFCC;' +
@@ -350,20 +389,33 @@
     setInterval(verifier, 20000);
     setTimeout(verifier, 3000);
 
-    /* --- Bouton "Notifications" : abonnement Web Push (type messagerie) --- */
+    /* --- Cloche a double fonction : un clic active, un clic desactive --- */
     var btn = document.getElementById('btn-sonnerie');
     var URL_ETAT  = @json(url('notifications/etat'));
     var URL_ABNON = @json(url('notifications/abonnement'));
+    var URL_PREF  = @json(url('notifications/preference'));
     var connecte  = @json(auth()->check());
+    var actives   = @json(auth()->check() ? (bool) auth()->user()->notifications_actives : false);
     var clePublique = null;
     var abonne = false;
+    var enCours = false;
 
-    function majBouton() {
+    function afficherCloche() {
         if (!btn) return;
-        btn.textContent = abonne ? '🔔 Notifications activées' : '🔔 Activer les notifications';
-        btn.title = abonne
-            ? 'Vous recevrez les nouvelles annonces sur cet appareil — cliquer pour désactiver'
-            : 'Recevoir une notification à chaque nouvelle annonce, même avec l\'application fermée';
+        var symbole = document.getElementById('cloche-symbole');
+        var badge   = document.getElementById('cloche-badge');
+        var etat    = document.getElementById('cloche-etat');
+        if (actives) {
+            symbole.textContent = '🔔';
+            badge.style.display = '';
+            etat.style.display = 'none';
+            btn.title = 'Notifications activées — cliquer pour désactiver';
+        } else {
+            symbole.textContent = '🔕';
+            badge.style.display = 'none';
+            etat.style.display = '';
+            btn.title = 'Notifications pas activées — cliquer pour activer';
+        }
     }
 
     function cleVersOctets(cle) {
@@ -387,16 +439,51 @@
                 if (!d) return;
                 clePublique = d.cle_publique;
                 abonne = !!d.abonne;
-                majBouton();
             })
             .catch(function () { /* hors ligne : on reessaiera */ });
     }
 
+    /* Activation : permission + abonnement push (si le navigateur le gere). */
+    function abonner() {
+        if (!('Notification' in window) || !('serviceWorker' in navigator) || !('PushManager' in window)) return;
+        if (!clePublique) { rafraichirEtat(); return; }
+        if (Notification.permission === 'denied') return;
+        var demande = Notification.permission === 'granted'
+            ? Promise.resolve('granted')
+            : Notification.requestPermission();
+        demande.then(function (p) {
+            if (p !== 'granted') return;
+            return navigator.serviceWorker.ready.then(function (reg) {
+                return reg.pushManager.subscribe({
+                    userVisibleOnly: true,
+                    applicationServerKey: cleVersOctets(clePublique)
+                });
+            }).then(function (abo) {
+                abonne = true;
+                return fetch(URL_ABNON, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Accept': 'application/json',
+                        'X-XSRF-TOKEN': enTeteCsrf()
+                    },
+                    body: JSON.stringify({
+                        endpoint: abo.endpoint,
+                        p256dh: abo.keys.p256dh,
+                        auth: abo.keys.auth
+                    })
+                });
+            }).catch(function () { /* push indisponible : la preference suffit */ });
+        });
+    }
+
+    /* Desactivation : on retire l'abonnement push de cet appareil. */
     function desabonner() {
+        if (!('serviceWorker' in navigator) || !('PushManager' in navigator ? true : false)) return;
         navigator.serviceWorker.ready.then(function (reg) {
             return reg.pushManager.getSubscription();
         }).then(function (abo) {
-            if (!abo) { abonne = false; majBouton(); return; }
+            if (!abo) return;
             var endpoint = abo.endpoint;
             return abo.unsubscribe().then(function () {
                 return fetch(URL_ABNON, {
@@ -409,61 +496,46 @@
                     body: JSON.stringify({ endpoint: endpoint })
                 });
             });
-        }).then(function () {
-            abonne = false;
-            majBouton();
-        }).catch(function () { /* rien a retirer */ });
+        }).then(function () { abonne = false; })
+          .catch(function () { /* rien a retirer */ });
     }
 
     if (btn) {
         btn.addEventListener('click', function () {
             if (!connecte) {
-                alert('Connectez-vous pour activer les notifications.');
+                alert('Connectez-vous pour gérer les notifications.');
                 return;
             }
-            if (!('Notification' in window) || !('serviceWorker' in navigator) || !('PushManager' in window)) {
-                alert('Ce navigateur ne gère pas les notifications push.');
-                return;
-            }
-            if (abonne) { desabonner(); return; }
-            if (!clePublique) { rafraichirEtat(); alert('Patientez un instant puis réessayez.'); return; }
+            if (enCours) return;
+            enCours = true;
 
-            Notification.requestPermission().then(function (p) {
-                if (p !== 'granted') {
-                    alert('Permission refusée : autorisez les notifications dans les réglages du navigateur.');
-                    return;
-                }
-                return navigator.serviceWorker.ready.then(function (reg) {
-                    return reg.pushManager.subscribe({
-                        userVisibleOnly: true,
-                        applicationServerKey: cleVersOctets(clePublique)
-                    });
-                }).then(function (abo) {
-                    return fetch(URL_ABNON, {
-                        method: 'POST',
-                        headers: {
-                            'Content-Type': 'application/json',
-                            'Accept': 'application/json',
-                            'X-XSRF-TOKEN': enTeteCsrf()
-                        },
-                        body: JSON.stringify({
-                            endpoint: abo.endpoint,
-                            p256dh: abo.keys.p256dh,
-                            auth: abo.keys.auth
-                        })
-                    });
-                }).then(function (r) {
-                    if (!r.ok) throw new Error('enregistrement refuse');
-                    abonne = true;
-                    majBouton();
+            var cible = actives ? 0 : 1;
+            fetch(URL_PREF, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Accept': 'application/json',
+                    'X-XSRF-TOKEN': enTeteCsrf()
+                },
+                body: JSON.stringify({ actives: cible })
+            }).then(function (r) {
+                if (!r.ok) throw new Error('enregistrement refuse');
+                actives = cible === 1;
+                if (actives) {
+                    localStorage.removeItem('babillard_muet');
+                    abonner();
                     sonnerie();
-                    alert('Notifications activées : vous serez prévenu des nouvelles annonces, même avec l\'application fermée.');
-                }).catch(function (e) {
-                    alert('Abonnement impossible : ' + e.message);
-                });
-            });
+                } else {
+                    localStorage.setItem('babillard_muet', '1');
+                    desabonner();
+                }
+                afficherCloche();
+            }).catch(function () {
+                alert('Enregistrement impossible : réessayez.');
+            }).then(function () { enCours = false; });
         });
 
+        afficherCloche();
         rafraichirEtat();
     }
 

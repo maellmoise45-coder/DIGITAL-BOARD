@@ -3,7 +3,29 @@
 @section('titre', 'Communiqués')
 
 @section('contenu')
-    <h1>Mes communiqués</h1>
+    <h1>Communiqués</h1>
+    <p class="sous-titre">Les communiqués publiés, groupés par catégorie — ouvrez pour voir le détail.</p>
+
+    {{-- Groupe par categorie avec pastille verte des non-lus (style v4) --}}
+    @forelse($groupes as $categorie => $liste)
+        @php($nonLus = $liste->reject(fn ($a) => $lus->has($a->id))->count())
+        <details class="carte">
+            <summary>{{ \App\Support\Categorie::libelle($categorie) }}
+                @if($nonLus)<span class="compteur" title="non lus">{{ $nonLus }}</span>@endif
+            </summary>
+            @foreach($liste as $a)
+                <p>
+                    <a href="{{ url('annonce/' . $a->id) }}">{{ \Illuminate\Support\Str::limit($a->titre, 90) }}</a>
+                    <span class="petit">{{ $a->publiee_le?->format('d/m/Y H:i') }}</span>
+                    @unless($lus->has($a->id))<strong class="petit">non lu</strong>@endunless
+                </p>
+            @endforeach
+        </details>
+    @empty
+        <div class="carte"><p>Aucun communiqué publié pour le moment.</p></div>
+    @endforelse
+
+    <h2>Mes envois et leur statut</h2>
     <p class="sous-titre">Suivi de vos publications : brouillons, communiqués soumis, publiés ou rejetés.</p>
 
     @auth

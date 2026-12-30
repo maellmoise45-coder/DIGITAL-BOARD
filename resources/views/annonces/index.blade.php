@@ -4,6 +4,12 @@
 
 @section('contenu')
     <h1>Annonces du babillard</h1>
+    @auth
+        <p class="bienvenue">
+            Bienvenue, <strong>{{ auth()->user()->nomComplet() }}</strong>
+            <span class="badge">{{ auth()->user()->libelleRole() }}</span>
+        </p>
+    @endauth
     <p class="sous-titre">UC03 — Consultation · UC04 — Recherche et filtrage</p>
 
     <div class="carte">
